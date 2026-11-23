@@ -1,0 +1,88 @@
+{{- $series := .Params.chapter_series -}}
+{{- $plan := site.Data.episode_roadmaps.rfc1149 -}}
+{{- if eq $series $plan.series -}}
+{{- $chapters := $plan.chapters -}}
+{{- $publishedPages := where (where site.RegularPages "Section" "blog") "Params.chapter_series" $series -}}
+{{- $position := -1 -}}
+{{- range $i, $chapter := $chapters -}}
+  {{- if eq (int $chapter.number) (int $.Params.episode) -}}{{- $position = $i -}}{{- end -}}
+{{- end -}}
+{{- if ge $position 0 -}}
+<nav class="episode-navigation" aria-label="{{ $series }} episode navigation">
+  <div class="episode-navigation__masthead">
+    <div>
+      <span class="episode-navigation__eyebrow">Continue reading</span>
+      <h2>{{ $series }} <span class="episode-navigation__divider">//</span> Episodes</h2>
+    </div>
+    <span class="episode-navigation__position">{{ printf "%02d" (add $position 1) }} / {{ printf "%02d" (len $chapters) }} <span aria-hidden="true">·</span> {{ len $publishedPages }} available</span>
+  </div>
+
+  <div class="episode-navigation__cards">
+    {{ if gt $position 0 }}
+      {{ $chapter := index $chapters (sub $position 1) }}
+      {{ $matches := where $publishedPages "Params.episode" $chapter.number }}
+      {{ if gt (len $matches) 0 }}
+        {{ $page := index $matches 0 }}
+        <a class="episode-navigation__card episode-navigation__card--previous" href="{{ $page.RelPermalink }}" rel="prev">
+          <span class="episode-navigation__direction">← Previous / {{ printf "%02d" (int $chapter.number) }}{{ if $page.Draft }} <span class="episode-navigation__draft-label">Draft preview</span>{{ end }}</span>
+          <strong>{{ $chapter.label }}</strong>
+          {{ with $page.Params.deck }}<span class="episode-navigation__deck">{{ . }}</span>{{ end }}
+        </a>
+      {{ else }}
+        <div class="episode-navigation__card episode-navigation__card--inactive" aria-label="Previous episode in preparation">
+          <span class="episode-navigation__direction">Previous / {{ printf "%02d" (int $chapter.number) }} <span class="episode-navigation__draft-label">In progress</span></span>
+          <strong>{{ $chapter.label }}</strong>
+          <span class="episode-navigation__deck">This draft isn't published yet.</span>
+        </div>
+      {{ end }}
+    {{ else }}
+      <div class="episode-navigation__card episode-navigation__card--inactive" aria-label="Beginning of the series">
+        <span class="episode-navigation__direction">/ Beginning of the series</span>
+        <strong>It started here.</strong>
+        <span class="episode-navigation__deck">Episode 00 is the first field note.</span>
+      </div>
+    {{ end }}
+
+    {{ if lt (add $position 1) (len $chapters) }}
+      {{ $chapter := index $chapters (add $position 1) }}
+      {{ $matches := where $publishedPages "Params.episode" $chapter.number }}
+      {{ if gt (len $matches) 0 }}
+        {{ $page := index $matches 0 }}
+        <a class="episode-navigation__card episode-navigation__card--next" href="{{ $page.RelPermalink }}" rel="next">
+          <span class="episode-navigation__direction">Next / {{ printf "%02d" (int $chapter.number) }} <span aria-hidden="true">→</span>{{ if $page.Draft }} <span class="episode-navigation__draft-label">Draft preview</span>{{ end }}</span>
+          <strong>{{ $chapter.label }}</strong>
+          {{ with $page.Params.deck }}<span class="episode-navigation__deck">{{ . }}</span>{{ end }}
+        </a>
+      {{ else }}
+        <div class="episode-navigation__card episode-navigation__card--next episode-navigation__card--inactive" aria-label="Next episode in preparation">
+          <span class="episode-navigation__direction">Next / {{ printf "%02d" (int $chapter.number) }} <span class="episode-navigation__draft-label">In progress</span></span>
+          <strong>{{ $chapter.label }}</strong>
+          <span class="episode-navigation__deck">I'm still working on this one.</span>
+        </div>
+      {{ end }}
+    {{ else }}
+      <div class="episode-navigation__card episode-navigation__card--next episode-navigation__card--inactive" aria-label="End of the planned series">
+        <span class="episode-navigation__direction">/ Last planned episode</span>
+        <strong>End of the line. For now.</strong>
+        <span class="episode-navigation__deck">I'll update the index when there's more to show.</span>
+      </div>
+    {{ end }}
+  </div>
+
+  <div class="episode-navigation__index" aria-label="Episode index">
+    <span class="episode-navigation__index-label">Index</span>
+    {{ range $chapters }}
+      {{ $matches := where $publishedPages "Params.episode" .number }}
+      {{ $isCurrent := eq (int .number) (int $.Params.episode) }}
+      {{ if gt (len $matches) 0 }}
+        {{ $page := index $matches 0 }}
+        <a class="episode-navigation__step{{ if $isCurrent }} is-current{{ end }}{{ if $page.Draft }} is-draft{{ end }}" href="{{ $page.RelPermalink }}" aria-label="Episode {{ printf "%02d" (int .number) }}: {{ .label }}{{ if $page.Draft }} (draft preview){{ end }}" title="{{ .label }}{{ if $page.Draft }} (draft preview){{ end }}" {{ if $isCurrent }}aria-current="page"{{ end }}>{{ printf "%02d" (int .number) }}</a>
+      {{ else }}
+        <span class="episode-navigation__step episode-navigation__step--planned" aria-label="Episode {{ printf "%02d" (int .number) }}: {{ .label }} (in preparation)" title="{{ .label }} · In preparation">{{ printf "%02d" (int .number) }}</span>
+      {{ end }}
+    {{ end }}
+    {{ with $.Params.playlists }}<a class="episode-navigation__all" href="{{ (printf "/playlists/%s/" (urlize (index . 0))) | relURL }}">All posts <span aria-hidden="true">↗</span></a>{{ end }}
+  </div>
+</nav>
+{{- end -}}
+{{- end -}}

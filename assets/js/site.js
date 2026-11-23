@@ -65,6 +65,74 @@
   });
 
 
+
+  // In the reading column, headings are the source of truth for TOC state.
+  // Both the CSS-only anchor links and the native <details> work without JS.
+  const tocDetails = document.querySelector('[data-toc-details]');
+  const toc = document.querySelector('[data-article-toc]');
+  if (tocDetails && toc) {
+    const mobileToc = window.matchMedia('(max-width: 1100px)');
+    let wasMobile = null;
+    const syncToc = () => {
+      if (mobileToc.matches !== wasMobile) {
+        tocDetails.open = !mobileToc.matches;
+        wasMobile = mobileToc.matches;
+      }
+    };
+    syncToc();
+    mobileToc.addEventListener('change', syncToc);
+
+    const links = [...toc.querySelectorAll('#TableOfContents a[href^="#"]')];
+    const headings = links.map((link) => {
+      const fragment = link.getAttribute('href').slice(1);
+      const heading = document.getElementById(decodeURIComponent(fragment));
+      return heading ? { link, heading } : null;
+    }).filter(Boolean);
+
+    if (headings.length) {
+      let pending = false;
+      let selected = null;
+      const updateActiveSection = () => {
+        // 135 px clears the fixed header and keeps the section active while reading.
+        const offset = 135;
+        let current = headings[0];
+        for (const item of headings) {
+          if (item.heading.getBoundingClientRect().top <= offset) current = item;
+          else break;
+        }
+        if (selected !== current.link) {
+          selected?.classList.remove('is-active');
+          selected?.removeAttribute('aria-current');
+          current.link.classList.add('is-active');
+          current.link.setAttribute('aria-current', 'location');
+          selected = current.link;
+          // Keep the highlighted entry visible inside the sidebar's own scroll area.
+          if (!mobileToc.matches) {
+            const panelRect = toc.getBoundingClientRect();
+            const linkRect = current.link.getBoundingClientRect();
+            if (linkRect.bottom > panelRect.bottom - 14) {
+              toc.scrollTop += linkRect.bottom - panelRect.bottom + 14;
+            } else if (linkRect.top < panelRect.top + 14) {
+              toc.scrollTop -= panelRect.top + 14 - linkRect.top;
+            }
+          }
+        }
+        pending = false;
+      };
+      const scheduleTocUpdate = () => {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(updateActiveSection);
+      };
+      updateActiveSection();
+      window.addEventListener('scroll', scheduleTocUpdate, { passive: true });
+      window.addEventListener('resize', scheduleTocUpdate, { passive: true });
+      links.forEach((link) => link.addEventListener('click', () => {
+        if (mobileToc.matches) tocDetails.open = false;
+      }));
+    }
+  }
+
   // Original Matrix renderer restored from the pre-patch site.
   const canvas = document.getElementById('matrixCanvas');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

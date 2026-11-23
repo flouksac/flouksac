@@ -1,13 +1,24 @@
 {{ define "main" }}
-<article class="article shell-narrow">
+{{ $isBlog := eq .Section "blog" }}
+{{ $showTOC := and $isBlog (ge (len .Fragments.Identifiers) 3) }}
+<article class="article {{ if $showTOC }}article--with-toc shell{{ else }}shell-narrow{{ end }}">
   <header class="article-header">
-    <p class="overline">{{ .Section }}</p>
+    {{ if and $isBlog .Params.chapter_series }}
+      <div class="episode-kicker">
+        {{ with .Params.playlists }}<a href="{{ (printf "/playlists/%s/" (urlize (index . 0))) | relURL }}">{{ index . 0 }}</a>{{ end }}
+        <span aria-hidden="true" class="episode-kicker__divider">/</span>
+        <span>{{ .Params.chapter_series }}</span>
+        <span class="episode-kicker__number">EP. {{ printf "%02d" (int .Params.episode) }}</span>
+      </div>
+    {{ else }}
+      <p class="overline">{{ .Section }}</p>
+    {{ end }}
     <h1>{{ .Title }}</h1>
     {{ with .Params.deck }}<p class="article-deck">{{ . }}</p>{{ end }}
     <div class="article-meta">
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format (site.Params.dateFormat | default "2006-01-02") }}</time>
-      {{ if and (eq .Section "blog") site.Params.showReadingTime }}<span>{{ .ReadingTime }} min read</span>{{ end }}
-      {{ if eq .Section "blog" }}{{ with .Params.playlists }}<span>{{ delimit . " · " }}</span>{{ end }}{{ end }}
+      {{ if and $isBlog site.Params.showReadingTime }}<span>{{ .ReadingTime }} min read</span>{{ end }}
+      {{ if and $isBlog (not .Params.chapter_series) }}{{ with .Params.playlists }}<span>{{ delimit . " · " }}</span>{{ end }}{{ end }}
       {{ with .Params.event }}<span>{{ . }}</span>{{ end }}
       {{ with .Params.status }}<span>{{ . }}</span>{{ end }}
     </div>
@@ -23,8 +34,28 @@
     </div>
     {{ end }}
   </header>
-  <div class="article-body">
+
+  {{ if $showTOC }}
+  <aside class="article-toc" aria-label="Article sections" data-article-toc>
+    <details class="article-toc__details" open data-toc-details>
+      <summary class="article-toc__summary">
+        <span class="article-toc__heading"><span class="article-toc__mark" aria-hidden="true"></span> On this page</span>
+        <span class="article-toc__summary-right"><span class="article-toc__count">{{ len .Fragments.Identifiers }} sections</span><span class="article-toc__chevron" aria-hidden="true"></span></span>
+      </summary>
+      <div class="article-toc__contents">
+        {{ .TableOfContents }}
+      </div>
+      <a class="article-toc__top" href="#main">↑ Back to top</a>
+    </details>
+  </aside>
+  {{ end }}
+
+  <div class="article-body" id="article-content">
     {{ .Content }}
   </div>
+
+  {{ if and $isBlog .Params.chapter_series }}
+    {{ partial "episode-navigation.html" . }}
+  {{ end }}
 </article>
 {{ end }}

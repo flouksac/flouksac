@@ -6,11 +6,17 @@ deck: "Second article of the drone series: Anatomy of a Flying Computer"
 image: "images/thumbs/pigeon-goes-brrr.png"
 tags: ["fpv", "warflying", "crafting", "wifi"]
 playlists: ["Red Teaming Drone ?"]
+chapter_series: "RFC 1149"
+episode: 1
 ---
 
 
 {{< callout title="Articles under heavy construction" >}}
 This project is still in its early stages, so this article will probably be updated frequently.
+{{< /callout >}}
+
+{{< callout title="TL;DR // What you will learn" >}}
+How a quadcopter produces thrust, stays stable and translates pilot inputs into motor commands. A tour of the frame, motors, propellers, ESC, FC, GNSS, radio, FPV and battery, followed by the mass/endurance problem that leads into the shopping decisions in Part 02.
 {{< /callout >}}
 
 ## 00 // Anatomy of a Flying Computer
@@ -31,7 +37,7 @@ The interesting part is that the four motors do different amounts of work. Their
 
 Pilots describe the aircraft's orientation using three axes. **Roll** tilts it sideways, **pitch** tilts its nose forward or backward, and **yaw** rotates it around its vertical axis. The throttle stick commands collective thrust, while the other stick inputs tell the flight controller how the aircraft should move. The exact response changes with the selected flight mode.
 
-![Differents angles of control](../../images/yaw_roll_pitch.webp)
+![Roll, pitch and yaw control axes](../../images/yaw_roll_pitch.webp)
 
 | Control                      | What you see                                | How the motors contribute                                  |
 | ------------------------------| ---------------------------------------------| ------------------------------------------------------------|
@@ -66,7 +72,7 @@ The **gyroscope** measures angular rotation rates, telling the controller how qu
 
 You'll see the acronym **PID** often in FPV forums. It stands for Proportional, Integral and Derivative, three components of a feedback controller. The proportional term reacts to the current error, the integral term deals with accumulated error, and the derivative term reacts to how quickly the error changes. Together they help the FC turn stick input into controlled motion rather than four motors fighting each other. We'll get to actual configuration when I cover ArduPilot.
 
-This also explains why I'm keeping a dedicated FC alongside the Orange Pi. A Linux computer is excellent at running scripts, tools, storing files and talking to remote services, but its normal operating system doesn't guarantee the timing expected by a flight-control loop. ArduPilot runs on the flight controller and handles flight-critical decisions. Even tough, there are many project of dyi around esp32 drone, howerver i don't thinks that it could fit well with my needs
+This also explains why I'm keeping a dedicated FC alongside the Orange Pi. A Linux computer is excellent at running scripts, tools, storing files and talking to remote services, but its normal operating system doesn't guarantee the timing expected by a flight-control loop. ArduPilot runs on the flight controller and handles flight-critical decisions. I did see DIY drones built around ESP32 boards, but a microcontroller-only setup would have been too restrictive for my Linux payload.
 
 ## 03 // FPV drone families
 
@@ -86,7 +92,7 @@ The words *racing*, *freestyle*, *cinematic* and *long-range* describe what a bu
 
 You'll also come across tricopters, hexacopters and octocopters. Those have three, six and eight motor positions respectively. Tricopters commonly use a tilting motor to control yaw; six- and eight-motor layouts distribute propulsion across more units. My build stays with four motors, partly because the standard quadcopter ecosystem covers all the flight hardware I need.
 
-![Differents type of drone](../../images/type_of_drone.png)
+![Examples of drone families](../../images/type_of_drone.png)
 
 
 ## 04 // Frame
@@ -99,7 +105,7 @@ One less glamorous fact about carbon fibre is that **it conducts electricity**. 
 
 Frames come in several geometries. In a **true X**, the motors sit at the corners of a fairly symmetrical X. A **deadcat** layout moves the front arms outward or changes their angles so the propellers are less likely to appear in the FPV camera's field of view. There are also stretched X and other layouts built around particular flight characteristics or vibration limitation.
 
-![Differents type of frame](../../images/drones_frame.jpg)
+![Common quadcopter frame layouts](../../images/drones_frame.jpg)
 
 
 ## 05 // Motors
@@ -166,7 +172,7 @@ MAVLink is a messaging protocol that lets compatible systems exchange informatio
 
 ArduPilot can use information from the pilot, GPS, compass, barometer and other sensors to support modes such as **Stabilize** and **Return-to-Launch**. 
 
-Before buying an FC, it's good to check the **exact ArduPilot board target**, available serial ports, power outputs and the differents capabilities of the FC... 
+Before buying an FC, it's good to check the **exact ArduPilot board target**, available serial ports, power outputs and the different capabilities of the FC... 
 
 If you want to see how those pieces fit together before then, ArduPilot has a useful [overview of its inputs, sensors and outputs](https://ardupilot.org/copter/docs/common-basic-operation.html), along with its [frame and motor configuration documentation](https://ardupilot.org/copter/docs/frame-type-configuration.html).
 
@@ -243,11 +249,13 @@ A quick way to describe the margin is the **thrust-to-weight ratio**. For exampl
 
 The 2:1 ratio means the quad has about twice its weight available in maximum static thrust. A 1:1 setup would already need its full thrust just to hover, leaving no margin for control. This is why I used actual motor-and-propeller thrust data during the component selection rather than looking at KV alone.
 
+<!-- TODO IMAGE (part 01): draw the mass–power–endurance feedback loop with the actual seven-inch prop diameter and two separate battery domains; revisit after measured hover power. -->
+
 ## 14 // The mass/endurance feedback loop
 
 The Orange Pi itself is small, but its regulator, external Wi-Fi hardware, antennas, connectors and 3D-printed mounts all add weight. Motors must work harder to carry it, and a larger battery brings its own extra mass. I could make the payload lighter or add more battery, but both choices affect the final layout.
 
-That's why I worked on the battery position and component mounts in CAD before assembly, and why I tried to keep mass as low as possible while choosing parts.
+At unchanged rotor disk area, ideal hover-power theory scales roughly with **mass to the power of 1.5**. Adding 20% mass therefore costs about 30% more hover power in that simplified model. That isn't a reliable flight-time forecast for my exact motors, but it explains why a larger battery doesn't automatically buy more endurance. [Skyware's payload-capacity KB](https://skyware.be/guides/drone-payload-capacity/) cover this trade-off.
 
 ## 15 // Putting the pieces together
 
@@ -255,23 +263,21 @@ After spending all this time on individual components, the complete aircraft is 
 
 ```mermaid
 flowchart TB
-	RADIO["Pilot on ground"] --> RX
-	Battery["battery"] -->|"powers"| ESC["4-in-1 ESC"]
-	FC["Flight controller / ArduPilot"] -->|"Motor commands"| ESC
-    RX["RC receiver"]
+    Pocket["RadioMaster Pocket / pilot"] -->|"2.4 GHz ELRS"| RX["RP4TD receiver"]
+    RX -->|"CRSF over UART"| FC["Skystars FC / ArduPilot"]
+    GNSS["GNSS + compass"] --> FC
+    FC -->|"Motor control"| ESC["4-in-1 ESC"]
+    FlightBattery["Kaëlion 6S battery"] --> ESC
     ESC --> Motors["Four motors + propellers"]
-    FC --> Pi["Orange pi"]
-	FC --> VTX["Video transmitter"]
-    RX --> FC
-    GPS["GNSS + compass"] --> FC
-	VTX -->|"Video to ground"| RADIO
-	Camera["FPV camera"] --> VTX
-    FC <-->|"Telemetry / MAVLink"| Pi
-    Pi --> WiFi["Additional wireless interfaces"]
-
+    Camera["FPV camera"] --> VTX["5.8 GHz analogue VTX"]
+    VTX -->|"Video downlink"| Goggles["FPV goggles"]
+    FC <-->|"MAVLink / UART (planned)"| Pi["Orange Pi Zero 2W"]
+    Bank["Independent powerbank"] --> Pi
+    Pi --> Wireless["Wi-Fi / USB payload (planned)"]
 ```
 
-This diagram deliberately leaves pin numbers and connector types. Those depend on the hardware selected in part 02 and the electrical design later in the series. The architecture gives me a useful boundary to keep in mind during development. 
+
+The diagram follows the main data and propulsion connections. It leaves out the detailed power rails and pin numbers, which depend on the exact FC and the electrical wiring in Parts 05–06.
 
 ## 16 // What's next?
 

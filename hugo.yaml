@@ -69,6 +69,10 @@ params:
   #   - open source
 
 markup:
+  tableOfContents:
+    startLevel: 2
+    endLevel: 3
+    ordered: false
   highlight:
     noClasses: false
     codeFences: true

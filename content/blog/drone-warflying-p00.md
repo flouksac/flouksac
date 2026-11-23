@@ -6,10 +6,16 @@ deck: "Welcome to the first article covering my new rabbit hole: learning comput
 image: "images/thumbs/pigeon-goes-brrr.png"
 tags: ["fpv", "warflying", "crafting","wifi"]
 playlists: ["Red Teaming Drone ?"]
+chapter_series: "RFC 1149"
+episode: 0
 ---
 
 {{< callout title="Articles under heavy construction" >}}
 This project is still in its early stages, so this article will probably be updated frequently.
+{{< /callout >}}
+
+{{< callout title="TL;DR // What you will learn" >}}
+Why I started building a flying Linux computer for red-team research, what RF assessments I want it to perform, and why I chose a quadcopter rather than a ground-based setup. I also cover the radio physics, limitations and operating constraints that shaped the project.
 {{< /callout >}}
 
 ## 00 // Ground Control to Major Tom
@@ -220,7 +226,7 @@ All of the companion-side capabilities should eventually live behind a small fra
 
 The current idea is to use Rust for most of the project, with Python if needed where using existing libraries makes more sense than rewriting half of the wireless ecosystem because I suddenly developed a personality disorder.
 
-The exact software architecture deserves its own article later, so I will cover that later !
+The software architecture gets its own article once I reach the Orange Pi.
 
 For now, the main requirements are simple:
 
@@ -317,7 +323,7 @@ At best, I found things like [random Redditors strapping a Pwnagotchi](https://w
 
 Which is cute.
 
-But it's not quite as ambitious as what I have in mind. \
+My plan goes further. \
 I wanted something handmade, ready to use, and as open as possible.
 
 What interested me was the engineering around it, so I'll figure it out on my own:
@@ -360,7 +366,7 @@ On a drone this becomes particularly important because the battery, carbon frame
 
 ![Antenna polarization](../../images/polarization.jpg)
 
-As mentioned, the different kinds of antennas can have a big impact on range / reception. For your information, here are some of the different types of antennas; we will use mushroom, bipole and patch antennas in this build. Here are some other types :
+As mentioned, the different kinds of antennas can have a big impact on range / reception. For your information, here are some of the different types of antennas; I am looking at several antenna designs for this build, including mushroom, dipole and patch antennas. Some of the common types are shown here:
 
 ![Common radio antenna types](../../images/type_of_antenna.png)
 
@@ -437,6 +443,7 @@ I want enough thrust to carry the payload comfortably, then spend as little ener
 The exact component selection deserves much more than a shopping list, so the next article will go through the frame, motors, propellers, ESC, flight controller, GPS, receiver, FPV system, battery and power architecture individually plus all the things I had to buy on the side (screws, electrical tape, etc...).
 
 ------------------
+
 
 ## 06 // What does a warflying mission actually look like ?
 
@@ -565,9 +572,7 @@ Now we need to talk about the part that can ruin this project much faster than a
 
 **Regulation.**
 
-I should think about how "legal" this project is and how it aligns with regulations in different places, and it would be a useful disclaimer, I guess (even though, if someone really wants to, with good or bad intentions, at their own risk, they can ignore the laws so...) ? 
-
-As I'm creating it in France and may use it in different countries across the world... 
+I'm building this in France, and I may want to use it elsewhere in mission later. 
 
 A drone being physically capable of flying somewhere does not mean I am allowed to fly it there, and having authorization to test a company's network does not automatically grant authorization to conduct any possible flight around the company's buildings.
 

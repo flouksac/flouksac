@@ -1,0 +1,23 @@
+# Planning data is separate from published page discovery.
+# Draft pages never receive public links; Hugo -D can preview them locally.
+rfc1149:
+  series: "RFC 1149"
+  chapters:
+    - number: 0
+      label: "Ground Control to Major Tom"
+    - number: 1
+      label: "Anatomy of a flying computer"
+    - number: 2
+      label: "Engineering the build"
+    - number: 3
+      label: "First ArduPilot flash"
+    - number: 4
+      label: "The Linux companion"
+    - number: 5
+      label: "Power and wiring"
+    - number: 6
+      label: "FreeCAD, TPU and assembly"
+    - number: 7
+      label: "MAVLink and companion services"
+    - number: 8
+      label: "Flight tests and results"
