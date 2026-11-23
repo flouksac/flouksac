@@ -308,6 +308,7 @@ For the video antenna I chose the **TrueRC Singularity RHCP**, regular 90 mm, MM
 
 
 ## 09 // Battery selection
+
 Battery selection was probably the most annoying part of the shopping process. \
 I wanted a 6S Li-ion pack, an XT60 connector and if possible a long shape, that would fit on top of the frame. \
 My plan has always been smooth, endurance-oriented flying, so I went looking for the highest useful capacity I could carry in that format.
@@ -375,6 +376,7 @@ I also needed to charge the 6S flight pack, so I bought an ISDT 608AC for 70€ 
 
 
 ## 12 // Small parts that kill builds
+
 This section is where my budget really went off the rails. I started the project with my aging laptop, a multimeter and a precision screwdriver kit. That's about it. No soldering station, no proper electronics workspace, no collection of spare screws, connectors or heat-shrink tubing. I was starting hardware from almost zero.
 
 So the orders kept growing. Besides the main components, I needed silicone wire for power, thinner wire for signals, solder and flux, a soldering mat, isopropyl alcohol, desoldering braid, a tip cleaner, practice boards, an XT60 setup, a propeller wrench, screws, nuts, standoffs, straps and some way to test the electronics without instantly making an expensive mistake.

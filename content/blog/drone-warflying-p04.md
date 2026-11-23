@@ -11,7 +11,7 @@ episode: 4
 ---
 
 {{< callout title="Articles under heavy construction" >}}
-The Orange Pi has not been powered up yet. Hardware comparisons and interface choices are being researched; installation screenshots and successful commands will be added after the first headless boot.
+This project is still in its early stages, so this article will probably be updated frequently.
 {{< /callout >}}
 
 {{< callout title="TL;DR // What you will learn" >}}
