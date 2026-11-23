@@ -353,8 +353,8 @@ The Skystars stack also came with a capacitor, which was physically larger than 
 ## 11 // Goggles, Radio Command and battery charger
 
 For the radio transmitter, I went with the RadioMaster Pocket ELRS. It's a popular entry-level radio: compact, running EdgeTX, with plenty of room for me to learn the basics without spending a fortune on the transmitter itself. Mine was 80€ from n-Factory.
-![My RadioMaster Pocket ELRS transmitter](../../images/blog/radio_master.webp)
 
+![My RadioMaster Pocket ELRS transmitter](../../images/blog/radio_master.webp)
 
 I also ordered two 18650 batteries and an extension kit for the sticks. \
 My RadioMaster order was **11.99$** for the cells and **2.99$** for the stick extensions. After spending so much time looking for a flight battery, I hadn't expected to be shopping for batteries for the radio too. At least these arrived faster.
@@ -401,8 +401,8 @@ The Loctite 271 I picked is the high-strength type, which is the wrong one for s
 
 ![Threadlocker grades, including the Loctite 271 I mistakenly bought](../../images/loctite.png)
 
-
 The n-Factory battery straps (a pack of two at 4.29€) gave me a different problem. They're 300 × 20 mm, and the available slot in the frame is narrower than the strap. I still need a clean solution.
+
 ![The battery straps that turned out to be wider than the frame slot](../../images/blog/scratch.webp)
 
 
