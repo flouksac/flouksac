@@ -1,7 +1,7 @@
 ---
 title: "RFC 1149 : Duh, Does The Pigeon Get an Upgrade ?! - part 03"
 date: 2026-11-22
-draft: true
+draft: false
 deck: "ArduPilot on an unassembled Skystars H743: identifying the bloody hardware and preparing the first flash."
 image: "images/thumbs/pigeon-goes-brrr.png"
 tags: ["fpv", "warflying", "crafting", "wifi"]
