@@ -40,7 +40,7 @@ The stack I ordered:
 
 The stack I received:
 
-![My actual Skystars stack](../../images/blog/stack_received.png)
+![My actual Skystars stack](../../images/blog/stack_received.jpg)
 
 At first, I even wonder whether the first shop's product photo is AI-generated. Apparently not, which doesn't make the identification much easier and still get me confused.
 
