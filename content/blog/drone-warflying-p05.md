@@ -22,7 +22,7 @@ You'll see how I design the electronics, how electricity works, how to read a wi
 
 Hardware was part of the attraction of this project. I've spent more than half of my life around computers. I'm familiar with computer hardware and I've built a bunch of PCs, servers, NAS devices, etc... but I had barely touched embedded electronics or done any serious soldering on a project I could really mess up.
 
-I want this part to be understandable to someone with the same starting point, because all the acronyms become a lot less mysterious once you trace a real wire from one component to another. \
+I want this part to be understandable to someone with the same starting point, because all the acronyms become a lot less mysterious once you trace a real wire from one component to another. 
 
 The actual soldering of the drone and physical assembly will happen in Part 06. I know, it's coming late. I've kept you in suspense until now, but after this article, it's the real build !!! But first, we need to understand how electricity works and try to remember my physics classes...
 
@@ -194,14 +194,14 @@ It is a wiring diagram, meaning it represents the connections between modules ra
 
 ![My drone wiring diagram, including the ESC, flight controller and external modules](../../images/drone_schema.png)
 
-The FC appears twice in this drawing because I've represented its top and bottom faces. \
+The FC appears twice in this drawing because I've represented its top and bottom faces. 
 
 They are the same PCB seen from opposite sides, which is why the front/back arrows are reversed.
 
 ### 04.1 // Following the supply and the return paths
 
 At the top right of the diagram, the battery and XT60 form the main DC supply. \
-The two large conductors go to the ESC's positive and negative power pads. \
+The two large conductors go to the ESC's positive and negative power pads. 
 
 Notice that the small RUSHFPV PFB Lite and its capacitor are drawn on a separate branch across these rails.
 
@@ -210,7 +210,7 @@ Notice that the small RUSHFPV PFB Lite and its capacitor are drawn on a separate
 The main battery current has a direct path to the ESC and the filter branch handles disturbances on the supply. That's the parallel circuit from section 02.2 in a much more expensive form.
 
 My [RUSHFPV PFB Lite](https://rushfpv.net/products/pfb-lite) uses TVS diodes to suppress voltage transients. \
-The 35 V / 470 µF capacitor in my parts provides additional capacitance across the supply. \
+The 35 V / 470 µF capacitor in my parts provides additional capacitance across the supply. 
 
 Its voltage rating is above the pack's 25.2 V full-charge voltage, although transient behaviour and the filter's actual ratings also matter.
 
@@ -242,7 +242,7 @@ The yellow video line from my Caddx Ratel 2 enters the FC at the camera input ma
 
 ![cam](../../images/blog/close_up_cam.png)
 
-The line leaving the FC at `VTX` carries the resulting analogue video toward the SpeedyBee transmitter. \
+The line leaving the FC at `VTX` carries the resulting analogue video toward the SpeedyBee transmitter. 
 
 The separate little joystick drawn above the camera is its camera-menu controller...
 
@@ -345,7 +345,7 @@ Solder is a metal alloy with a relatively low melting temperature. When it melts
 | Silicone mat, tweezers and wire cutters | Hold, prepare and inspect the work                         |
 
 The iron's set temperature is not the temperature of the joint. Tip size, contact area and the amount of copper connected to a pad affect heat transfer. \
-A small chisel tip is often more useful than a needle-shaped tip because it makes better contact. \
+A small chisel tip is often more useful than a needle-shaped tip because it makes better contact. 
 
 The alloy matters too ! A typical leaded solder melts around 180°C, while common lead-free SAC alloys melt around 220°C.
 
