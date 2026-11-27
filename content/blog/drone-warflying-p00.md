@@ -69,7 +69,6 @@ I had suffered enough while building it that, by the end, the thing genuinely fe
 
 As my studies progressed, the way I approached software naturally changed. \
 I started spending more time on architecture, UML, testing, interfaces and system design.\
-
 I started looking at projects as complete systems rather than piles of source files.
 
 Cybersecurity came along.
@@ -105,11 +104,10 @@ How do you keep finding meaning in your work or in technical craft while increas
 How do I avoid being a meat proxy in 5 years ? 
 
 I had known for a long time I wanted to build something again. \
-
 Something physical. \
 Something that could burn, break, fall out of the sky, or at least force me to understand what I was doing before pressing Enter.
 
-Feeling this way has been hard, honestly. \
+Feeling this way has been hard, honestly. 
 
 I needed to recover that period when I built everything on my own, creating something tangible I'm proud of. 
 A few weeks earlier, I attended a great workshop organized by tcccorp during PassTheSalt 2026 in Lille : \
@@ -134,7 +132,6 @@ And one idea kept coming back.
 While preparing my first physical intrusion scenarios, I had already wondered how useful it could be to position a network implant close to a target without necessarily having to physically enter the building first.
 
 The idea sounded quite similar to something my teenage brain had already seen in Watch Dogs 2, \
-
 flying a drone across vents and using it as an extension of your hacking capabilities.
 
 Obviously, real life tends to contain slightly more physics, regulations and disappointment than Ubisoft games.
@@ -305,7 +302,6 @@ Then came some dorking.
 "computer companion" "pentest" \
 "drone" "wifi pentesting" \
 "red teaming" "drone" \
-
 ...and progressively worse combinations of them.
 
 At best, I found things like [random Redditors strapping a Pwnagotchi](https://www.reddit.com/r/pwnagotchi/comments/14md9wx/does_this_count_as_warflying/) onto a DJI drone.
@@ -332,7 +328,6 @@ That last question is easy to omit.
 
 Because drones are cool. \
 Putting Linux on things is cool too. \
-
 Antennas sticking out of a custom carbon-fiber frame and 3D printed TPU make everything 67% more cyberpunk.
 
 ------------------
@@ -351,7 +346,6 @@ The first Fresnel zone is the volume around the direct path in which indirect pa
 ![Fresnel zone around a radio path](../../images/fresnel_zone.png)
 
 Polarisation describes the orientation of the electric field of an electromagnetic wave. Antennas with mismatched polarisation couple less efficiently. \
-
 Conductive materials near an antenna, including the carbon frame, can alter its impedance and radiation pattern.
 
 ![Antenna polarization](../../images/polarization.jpg)
@@ -361,7 +355,6 @@ I'm looking at several antenna designs for this build, including mushroom, dipol
 ![Common radio antenna types](../../images/type_of_antenna.png)
 
 RSSI is a receiver's indication of received signal strength, often reported in dBm. SNR is the ratio of signal power to noise power, usually expressed in dB. \
-
 RSSI depends on transmit power, antenna gain, propagation losses and multipath, so it cannot identify distance on its own.
 
 The received signal therefore depends on the propagation path as well as distance.
@@ -369,7 +362,6 @@ The received signal therefore depends on the propagation path as well as distanc
 For a red-team engagement, I also have to account for endurance, payload, cost, accessibility and flight regulations.
 
 For conventional SSID mapping/wardriving, a car, bicycle or backpack will usually be much simpler. \
-
 What the drone uniquely brings is three-dimensional mobility and access to observation points that are difficult to reach from the ground.
 
 ------------------
@@ -379,11 +371,9 @@ What the drone uniquely brings is three-dimensional mobility and access to obser
 FPV drones grew out of the RC and racing communities.
 
 Motors, flight controllers, ESCs, radio receivers, GNSS modules, cameras, video transmitters and carbon frames are now available as fairly standardized building blocks and some are open source.  \
-
 A lot of the complexity has moved from designing electronics yourself to understanding how existing components interact and selecting the right combination for a particular aircraft.
 
 Open-source software has followed the same path. \
-
 Projects such as ArduPilot, Betaflight, INAV, MAVLink and ExpressLRS now provide software stacks that would have required a ridiculous amount of engineering effort to reproduce from scratch.
 
 EDIT from October : A new player has entered the open-source FPV hardware space, [OpenDrone](https://opendrone.be/). I will follow them to see if some pieces of my build can be replaced by their hardware. However, they don't have a 7" drone yet.  
@@ -391,7 +381,6 @@ EDIT from October : A new player has entered the open-source FPV hardware space,
 3D printing also changed the way custom aircraft are built. 
 If a GPS does not fit where you need it, you can design a mount. \
 If an antenna needs to sit ten centimeters away from the frame, you can build a support for it. \
-
 In this journey, FreeCAD (a 3D engineering/modeling open source alternative to SolidWorks) has become an important part of my design process
 
 A commercial camera drone comes with an integrated airframe, electronics and firmware.
@@ -406,13 +395,10 @@ The trade-off is that every one of those decisions becomes my problem now...
 It is difficult to talk about the current FPV ecosystem without mentioning the war in Ukraine.
 
 The large-scale use of small drones by both Ukrainian and Russian forces has dramatically accelerated development, manufacturing and iteration using relatively inexpensive unmanned systems. \
-
 In Ukraine alone, production moved into the millions of units per year, while engineering teams continuously adapted frames, heterogeneous electronics, communications and software around components that often came from the same broader commercial ecosystem used by hobbyists. \
-
 Research published by RUSI describes this evolution as increasingly modular and component-driven, while also highlighting the enormous dependence of modern FPV supply chains on Chinese motors, batteries, electronics and raw materials. [source](https://www.rusi.org/explore-our-research/publications/commentary/drones-win-battles-components-win-wars)
 
 Small FPV systems can be cheap enough to iterate rapidly, simple enough to repair locally and modular enough that a flight controller, radio link, motor or payload can be replaced without redesigning the entire aircraft. \
-
 Ukraine's drone industry scaled this approach very aggressively; they report production in the order of millions of drones between 2024 and 2026. [source](https://www.csis.org/analysis/understanding-military-ai-ecosystem-ukraine)
 
 ### Which parts?
@@ -498,7 +484,6 @@ Landing is interesting because propulsion is the largest consumer of energy onbo
 The Orange Pi does not.
 
 If I can land the aircraft safely and keep the payload powered independently from the propulsion system, the useful lifetime of the red-teaming portion can become much longer than the flight endurance would suggest. \
-
 At that point, the drone has effectively transported a small remotely administered Linux machine to a useful physical position.
 
 The companion can then operate using whatever management path is available for the engagement. My current design assumes a remote redirector as part of that architecture, allowing the payload to exchange status, commands and collected results with infrastructure I control without tightly coupling the software to the operator's laptop.
@@ -594,7 +579,6 @@ The scenario has to be designed around the local aviation framework rather than 
 The UK drone framework changed in January 2026.
 
 The CAA's current Open Category retains the 120 m / 400 ft height limit and requires direct visual sight of the aircraft. Registration and pilot requirements depend on weight, class and camera equipment, with the current system using Flyer IDs and Operator IDs. \
-
 More advanced operations belong under the Specific Category and have their own qualification and authorization requirements.
 
 For a self-built aircraft, exact weight and operating environment again become very important.
