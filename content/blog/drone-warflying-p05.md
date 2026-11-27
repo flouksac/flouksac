@@ -1,7 +1,7 @@
 ---
 title: "RFC 1149 : Duh, Does The Pigeon Get an Upgrade ?! - part 05"
 date: 2026-11-22
-draft: true
+draft: false
 deck: "Voltage, current, regulators, UARTs and the wiring plan plus some soldering iron practice before the final build."
 image: "images/thumbs/pigeon-goes-brrr.png"
 tags: ["fpv", "warflying", "crafting", "wifi"]
