@@ -2,7 +2,7 @@
 title: "RFC 1149 : Duh, Does The Pigeon Get an Upgrade ?! - part 05"
 date: 2026-11-22
 draft: true
-deck: "Voltage, current, regulators, UARTs and the wiring plan plus some soldering iron training practice before final build."
+deck: "Voltage, current, regulators, UARTs and the wiring plan plus some soldering iron practice before the final build."
 image: "images/thumbs/pigeon-goes-brrr.png"
 tags: ["fpv", "warflying", "crafting", "wifi"]
 playlists: ["Red Teaming Drone ?"]
@@ -20,10 +20,11 @@ You'll see how I design the electronics, how electricity works, how to read a wi
 
 ## 00 // Learning electronics the expensive way
 
-Hardware was part of the attraction of this project. I've spent more than half of my life around computers, I'm familiar with computer hardware and I've built a bunch of PCs, servers, NAS etc... but I had barely touched embedded electronics or done any serious soldering on a project I could really mess up.
+Hardware was part of the attraction of this project. I've spent more than half of my life around computers. I'm familiar with computer hardware and I've built a bunch of PCs, servers, NAS devices, etc... but I had barely touched embedded electronics or done any serious soldering on a project I could really mess up.
 
 I want this part to be understandable to someone with the same starting point, because all the acronyms become a lot less mysterious once you trace a real wire from one component to another. \
-The actual soldering of the drone and physical assembly will happen in Part 06. I know, it comes late, I've kept you in suspense until now but after this article it's the real build !!! But first, we need to understand how electricity works and try to remember my physics classes...
+
+The actual soldering of the drone and physical assembly will happen in Part 06. I know, it's coming late. I've kept you in suspense until now, but after this article, it's the real build !!! But first, we need to understand how electricity works and try to remember my physics classes...
 
 ## 01 // Four equations and a battery
 
@@ -33,17 +34,17 @@ Voltage is the electrical potential difference between two points (the energy tr
 | ------------| --------| -------------------------| ------------------------------------------------------------|
 | Voltage    | V      | volts (V)               | Whether a component can tolerate its supply rail           |
 | Current    | I      | amperes (A)             | What the wire, connector, regulator and battery must carry |
-| Resistance | R      | ohms (Ω <- like kratos) | Cable losses, heating and voltage drop                     |
+| Resistance | R      | ohms (Ω <- like Kratos) | Cable losses, heating and voltage drop                     |
 | Power      | P      | watts (W)               | Instantaneous electrical demand                            |
 | Energy     | E      | watt-hours (Wh)         | Battery runtime at a given average load                    |
 
-A more explicit image, as it speaks a thousand words:
+A more illustrative image, since a picture speaks a thousand words:
 
 ![elec](../../images/blog/elec.png)
 
 Two of the electrical laws you need at first are `V = I × R` and `P = V × I`. The first is Ohm's law for an ohmic conductor. The second gives electrical power. Combine them and you get `P = I² × R`, which is particularly useful when looking at the heat dissipated by resistive parts of a circuit.
 
-A last one for battery planning we've already seen, `E (Wh) ≈ nominal voltage (V) × capacity (Ah)`.
+One last equation for battery planning that we've already seen: `E (Wh) ≈ nominal voltage (V) × capacity (Ah)`.
 
 My **Kaëlion 6S 5000 mAh** is rated at **21.6 V nominal**, **108 Wh** and **45 A maximum discharge**. The first figure describes its nominal voltage, the second its stored energy and the third the current the pack is rated to deliver. Its nominal voltage isn't the fully charged voltage because six lithium-ion cells at around 4.2 V reach **25.2 V** in series. \
 Anything connected straight to the battery needs to tolerate that voltage and the transients produced by the motors and ESC.
@@ -52,7 +53,7 @@ Anything connected straight to the battery needs to tolerate that voltage and th
 
 ### 02.1 // From the battery to the load
 
-Let's forget the drone for a moment and take a 5 V DC source and a 100 Ω resistor. Connect the resistor across the two terminals and you have a complete circuit (wow that's magic). Using Ohm's law, the current is `5 / 100 = 0.05 A`, or 50 mA. The resistor dissipates `5 × 0.05 = 0.25 W` as heat (there's always a loss and heat), so I would use a resistor rated above that value, for example 0.5 W.
+Let's forget the drone for a moment and take a 5 V DC source and a 100 Ω resistor. Connect the resistor across the two terminals and you have a complete circuit (wow, that's magic). Using Ohm's law, the current is `5 / 100 = 0.05 A`, or 50 mA. The resistor dissipates `5 × 0.05 = 0.25 W` as heat (there's always a loss and heat), so I would use a resistor rated above that value, for example 0.5 W.
 
 ```text
           I = 50 mA
@@ -74,10 +75,11 @@ Its current rating describes how much it can supply under specified conditions. 
 
 Two components in series share the same current. Their voltage drops add up to the source voltage (Kirchhoff's voltage law, for a lumped circuit). Two components in parallel share the same voltage, and the currents in their branches add together at the junction (Kirchhoff's current law).
 
-Some cool ascii art for ya : 
+Some cool ASCII art for ya:
+
 ```text
 Series                         |  Parallel
-                               |  
+                               |
  +5V ----[R1]----[R2]---- GND  |  +5V ----+--------+
                                |          |        |
                                |         [R1]     [R2]
@@ -96,7 +98,7 @@ Most electronic devices that require the same supply voltage are connected in pa
 
 ### 02.3 // Ground, voltage drop and wires
 
-In a small DC circuit, GND usually denotes the reference node from which we measure other voltages. It also often acts as the return path for supply current. A battery-powered circuit can have a ground without any connection to the Earth (it sounds groundbreaking i know ;)).
+In a small DC circuit, GND usually denotes the reference node from which we measure other voltages. It also often acts as the return path for supply current. A battery-powered circuit can have a ground without any connection to the Earth (it sounds groundbreaking, I know ;)).
 
 Real wires have resistance. For example, take a complete supply and return path with a total resistance of 0.1 Ω. At 2 A, it loses `2 × 0.1 = 0.2 V` and dissipates `2² × 0.1 = 0.4 W`. At 4 A, the voltage drop doubles but the heat quadruples to 1.6 W. The same 5 V regulator can therefore give a device substantially less than 5 V once a cable and its connectors are involved.
 
@@ -107,13 +109,15 @@ Wire sizes are often expressed in AWG (American Wire Gauge). A smaller AWG numbe
 | 18 AWG    | 0.82 mm²             | 21 mΩ/m                           |
 | 26 AWG    | 0.129 mm²            | 134 mΩ/m                          |
 
-The first one is the biggest one, it will be used for parralels capacitor in front of the battery 
+The first one is the thicker one; it will be used for the capacitor connected in parallel across the battery.
+
 ![The thicker silicone power cable I bought](../../images/blog/big_cables.webp)
 
-The second one which is thiner is more precise and might be easier to solder on uart... 
+The second one, which is thinner, allows for more precise work and might be easier to solder onto UART pads...
+
 ![26 AWG wiring I bought for serial signals](../../images/blog/uart_cables.webp)
 
-Warning that sometimes vendors doesn't really respects their own AWG value. It is a kind of scam because copper is the expensive part.
+Be aware that some vendors don't really stick to their advertised AWG values. It's a kind of scam because copper is the expensive part.
 
 ### 02.4 // A few components you'll encounter on a PCB
 
@@ -134,7 +138,7 @@ The voltage rating and polarity of a capacitor matter just as much as its capaci
 
 ### 02.5 // DC, AC and voltage regulation
 
-You have read DC everywhere until now upper, DC means direct current. The current normally flows in one direction, as with a battery supplying a load. AC means alternating current, where its direction periodically changes. Electronic circuits can also switch a DC supply very rapidly to control how energy is delivered. A MOSFET is particularly useful for that because it can change between conducting and blocking states under electronic control.
+You have seen DC everywhere so far. DC means direct current. The current normally flows in one direction, as with a battery supplying a load. AC means alternating current, where its direction periodically changes. Electronic circuits can also switch a DC supply very rapidly to control how energy is delivered. A MOSFET is particularly useful for that because it can change between conducting and blocking states under electronic control.
 
 A battery's voltage changes as it discharges, whereas digital electronics generally expect a fairly stable supply. A regulator converts or controls that voltage. A linear regulator dissipates approximately `(Vin - Vout) × Iout` as heat. A switching regulator uses energy-storage components and semiconductor switches to transfer energy more efficiently. You'll encounter these converter topologies:
 
@@ -157,7 +161,7 @@ The distinction matters when reading a wiring diagram because two wires that loo
 
 ### 03.1 // UART
 
-We are arriving to interesting things here... 
+We are getting to the interesting stuff here...
 
 UART stands for Universal Asynchronous Receiver/Transmitter. A UART sends bits sequentially, normally using a transmit line (TX) and a receive line (RX). The receiver identifies the start of a character and samples bits using an agreed timing, because the link doesn't carry a separate clock. Both ends need compatible baud rate, data bits, parity and stop bits.
 
@@ -168,7 +172,7 @@ Device A                  Device B
   GND --------------------- GND
 ```
 
-This is the usual full-duplex arrangement for two compatible logic-level UARTs. 
+This is the usual full-duplex arrangement for two compatible logic-level UARTs.
 
 ### 03.2 // I²C and SPI
 
@@ -180,48 +184,51 @@ SPI also uses a clock, but typically uses separate data lines and chip-select si
 It is often used for faster communication with chips on the same board. \
 In Part 03, we saw this while examining the SPI connections of my FC's IMUs.
 
-For a more detailed introduction to circuit analysis of really good quality, [SparkFun's Ohm's law tutorial](https://learn.sparkfun.com/tutorials/voltage-current-resistance-and-ohms-law) and [series and parallel circuits](https://learn.sparkfun.com/tutorials/series-and-parallel-circuits).
+For a really good, more detailed introduction to circuit analysis, see [SparkFun's Ohm's law tutorial](https://learn.sparkfun.com/tutorials/voltage-current-resistance-and-ohms-law) and [series and parallel circuits](https://learn.sparkfun.com/tutorials/series-and-parallel-circuits).
 
 ## 04 // Reading my wiring diagram
 
-Now we can go back to my component pile. I drew this schematic on draw.io to keep track of the different boards, their connections and the functions of the individual pads.
+Now we can go back to my component pile. I drew this schematic in draw.io to keep track of the different boards, their connections and the functions of the individual pads.
+
 It is a wiring diagram, meaning it represents the connections between modules rather than every transistor and resistor inside them.
 
 ![My drone wiring diagram, including the ESC, flight controller and external modules](../../images/blog/drone_schema.png)
 
 The FC appears twice in this drawing because I've represented its top and bottom faces. \
-They are the same PCB seen from opposite sides, which is why the front/back arrows are reversed. 
+
+They are the same PCB seen from opposite sides, which is why the front/back arrows are reversed.
 
 ### 04.1 // Following the supply and the return paths
 
 At the top right of the diagram, the battery and XT60 form the main DC supply. \
 The two large conductors go to the ESC's positive and negative power pads. \
-Notice that the small RUSHFPV PFB Lite and its capacitor are drawn on a separate branch across these rails. 
+
+Notice that the small RUSHFPV PFB Lite and its capacitor are drawn on a separate branch across these rails.
 
 ![pwr](../../images/blog/close_up_pwr.png)
-
 
 The main battery current has a direct path to the ESC and the filter branch handles disturbances on the supply. That's the parallel circuit from section 02.2 in a much more expensive form.
 
 My [RUSHFPV PFB Lite](https://rushfpv.net/products/pfb-lite) uses TVS diodes to suppress voltage transients. \
 The 35 V / 470 µF capacitor in my parts provides additional capacitance across the supply. \
-Its voltage rating is above the pack's 25.2 V full-charge voltage, although transient behaviour and the filter's actual ratings also matter. 
+
+Its voltage rating is above the pack's 25.2 V full-charge voltage, although transient behaviour and the filter's actual ratings also matter.
 
 The larger capacitor supplied with my stack is another part I have available.
 
-There are four groups of three motor pads on the ESC. The three lines per motor are switched phase connections, rather than three separate DC supply rails. 
+There are four groups of three motor pads on the ESC. The three lines per motor are switched phase connections, rather than three separate DC supply rails.
 
-The two motors pictured are shorthand for the four motor channels, whose positions are indicated in the small sketch at the top left. 
+The two motors pictured are shorthand for the four motor channels, whose positions are indicated in the small sketch at the top left.
 
 ### 04.2 // The stack and its smaller connections
 
-The eight-pin harness on the left links the ESC and FC. The diagram shows power, ground, motor-control connections and the telemetry/current-sensing lines together in the same connector. These lines have different electrical purposes even though their wires are bundled together. 
+The eight-pin harness on the left links the ESC and FC. The diagram shows power, ground, motor-control connections and the telemetry/current-sensing lines together in the same connector. These lines have different electrical purposes even though their wires are bundled together.
 
 The small 5 V, 3.3 V and selectable 5/10 V markings on the FC belong to the power distribution side of the board. The `R` and `T` markings describe receive and transmit signals. Other pads such as `SDA`, `SCL`, `C1` and `VTX` have their own functions. The [Skystars board documentation](https://docs.ardupilot.org/copter/docs/common-skystarsH7.html) is still relevant even after the PCB identification problem I covered in Part 03.
 
 ### 04.3 // Receiver, GNSS and compass
 
-On the right is my RP4TD. It has a supply pair and a UART pair, so the four wires represent two different circuits (powering the module and exchanging serial information). 
+On the right is my RP4TD. It has a supply pair and a UART pair, so the four wires represent two different circuits (powering the module and exchanging serial information).
 
 ![receiver](../../images/blog/close_up_receiver.png)
 
@@ -229,10 +236,9 @@ The HGLRC M100-5883 at the bottom left has six wires. Two are for power, two bel
 
 ![gps](../../images/blog/close_up_gps.png)
 
-
 ### 04.4 // Why the video circuit has more than one signal
 
-The yellow video line from my Caddx Ratel 2 enters the FC at the camera input marked `C1`. 
+The yellow video line from my Caddx Ratel 2 enters the FC at the camera input marked `C1`.
 
 ![cam](../../images/blog/close_up_cam.png)
 
@@ -242,43 +248,82 @@ The separate little joystick drawn above the camera is its camera-menu controlle
 
 this [video](https://youtu.be/IVQNwyLsHhA) show how to configure it.
 
-The VTX wired to the FC need some attention so it doesn't burn : 
+Wiring the VTX to the FC requires some attention so it doesn't burn:
 
 ![vtx](../../images/blog/close_up_vtx.png)
 
 The `5/10V` marking on the FC's VTX supply is reallllllly important here !
 
-The board drawing shows the voltage-selection jumper, and the [TX800 manual](https://manuals.plus/m/b0ac5b5f17090dadab7f165bec256e25f8c322246e8de276347aae70379cc4fe) specifies a 3.7–5 V input. A 10 V supply would exceed that range, in my board I have a bridge to remove and move it on the position of the scema (the good one is on the red part of my schema).  
+The board drawing shows the voltage-selection jumper, and the [TX800 manual](https://manuals.plus/m/b0ac5b5f17090dadab7f165bec256e25f8c322246e8de276347aae70379cc4fe) specifies a 3.7–5 V input. A 10 V supply would exceed that range. On my board, I have a solder bridge to remove and move to the position shown in the schematic (the correct one is in the red part of my diagram).
 
 ### 04.5 // The Orange Pi
 
-The three lines drawn between the Orange Pi and the FC correspond to a UART connection and its ground reference. 
-The FC pads are labelled R2, T2 and G. The neighbouring 5 V pad is left unconnected in the drawing because i want to use a USB-c powerbank for power delivery. 
+The three lines drawn between the Orange Pi and the FC correspond to a UART connection and its ground reference.
+
+The FC pads are labelled R2, T2 and G. The neighbouring 5 V pad is left unconnected in the drawing because I want to use a USB-C powerbank for power delivery.
 
 ![orange](../../images/blog/close_up_orange.png)
 
-The purpose of this interface is to exchange telemetry between the two systems as i repeat it accross the blog quite too much but it's the point of the project and i think it would serve people looking for it precisely... 
+The purpose of this interface is to exchange telemetry between the two systems. I've repeated this across the blog a bit too much, but it's the point of the project, and I think it will be useful to people looking for this specifically...
 
 ## 05 // Learn to use a multimeter before a soldering iron
 
-For electronics work there are four functions I want to be comfortable with. You can practise the first three with a resistor, a piece of wire and a small low-voltage circuit. (this part is too complicated/badly explain)
+Before I start soldering, I want to be able to answer a few simple questions with my multimeter: is there voltage here? Is this wire connected properly? Have I accidentally connected two pads together? How much current is a component drawing?
 
-| Mode           | How the meter is connected                               | When to use it                                      |
-| ----------------| ----------------------------------------------------------| -----------------------------------------------------|
-| DC voltage (V) | Across two nodes, in parallel                            | Check a power supply or a voltage drop              |
-| Resistance (Ω) | Across the isolated, unpowered component                 | Measure a resistor or check a conductive path       |
-| Continuity     | Across two points of an unpowered circuit                | Find connected pads or unintended connections       |
-| DC current (A) | In series with the load, within the meter's fused rating | Measure the current of a suitable low-power circuit |
+### 05.1 // Which mode and where do the probes go?
 
-For voltage, resistance and continuity, You need to put the black probe in `COM` and the red one in the voltage/resistance socket. Current measurement usually needs a separate socket; putting a meter in current mode directly across a battery can create a short. I won't use the multimeter's ordinary current input to measure the high-current flight battery.
+A multimeter has two probes, one black and one red, and a dial for selecting what you want to measure. On most meters (not mine), the black probe goes into the socket marked `COM`. The red probe goes into the socket marked `VΩ` (or a similar label) for voltage, resistance and continuity.
 
-Touch the probes together in continuity mode first. You should hear a beep and see a low resistance. Separate them and the meter should indicate an open circuit (`OL` on many meters). A continuity beep is based on a resistance threshold, so it isn't a precision test of a solder joint. Also, a charging capacitor can produce a brief beep across a circuit that is otherwise healthy. On a practice PCB, identify pads that are intentionally connected before interpreting the measurement.
+| Mode                      | What it tells you                                   | Circuit powered?                          |
+| ---------------------------| -----------------------------------------------------| -------------------------------------------|
+| DC voltage (`V⎓`)         | The voltage between two points                      | Yes, for a supply measurement             |
+| Continuity (sound symbol) | Whether two points have a low-resistance connection | No                                        |
+| Resistance (`Ω`)          | How much resistance there is between two points     | No                                        |
+| DC current (`A⎓`)         | How much current flows through a branch             | Yes, after connecting the meter in series |
 
-Resistance and continuity checks are done with all power sources disconnected and any capacitors safely discharged. Before soldering a real board, I also want to be able to identify neighbouring pads, check the intended supply voltage and look for accidental connections.
+The symbols and socket labels may differ slightly on your multimeter. If yours has manual range selection, start with a range above the expected value.
+
+### 05.2 // Is there voltage here?
+
+Select DC voltage. Imagine a small circuit powered by a 5 V DC supply. Put the black probe on its negative terminal (GND) and the red probe on its positive terminal. You should read approximately 5 V. Swap the probes and the reading becomes negative because you have reversed the reference.
+
+The meter measures the difference in voltage between the two points you touch. This is what measuring voltage *in parallel* means: the probes touch either side of the part of the circuit you want to measure, without breaking the existing connection.
+
+On an ordinary PCB, this is how you can check whether a 5 V supply pad really provides 5 V relative to GND. Be careful not to touch two adjacent pads at once with a probe.
+
+### 05.3 // Is this wire connected? Did I create a bridge?
+
+Disconnect all power sources, including USB, and make sure any capacitors are safely discharged before using continuity or resistance mode.
+
+Select continuity mode and touch the two probes together. The multimeter should beep. Separate them and the beep should stop; many meters display `OL` (an open circuit) when nothing connects the probes.
+
+Take a piece of wire and touch one probe to each exposed end. If the wire is intact, you should hear the beep.
+
+That's the mode I'll use most during my soldering check. It helps tp spot a broken connection or an accidental solder bridge. The beep means the resistance is below the meter's continuity threshold. 
+
+### 05.4 // How much resistance is there?
+
+Select the `Ω` mode with the probes in the same sockets. Take an isolated 100 Ω resistor and touch one probe to each leg. The reading should be close to 100 Ω, depending on the resistor's tolerance. A short piece of wire will give a reading close to zero (including the resistance of the probes themselves).
+
+The difference with continuity mode is that you now get a resistance value instead of relying on the beep. If the resistor is already soldered onto a PCB, other paths through the circuit can affect the reading. That's why an isolated resistor is easier to measure.
+
+### 05.5 // How much current is flowing?
+
+Current is the one measurement where I have to connect the multimeter differently. Remember the 5 V supply and 100 Ω resistor from section 02.1? The expected current through the resistor is 50 mA. To measure it, the meter must become part of the loop, so the current passes through it.
+
+```text
+Voltage measurement (parallel)     Current measurement (series)
+
++5V ----+----[100 Ω]----+---- GND    +5V ----( A )----[100 Ω]---- GND
+        |              |
+        +-----( V )----+
+```
+
+Never put the probes directly across a battery or power supply while the meter is in current mode: the meter presents a very low resistance in this mode and can create a short circuit. 
 
 ## 06 // Time to learn how to solder !
 
-Remember the parcel from La Caméra Embarquée that had apparently decided to take a whole month of holiday at Marignane in Part 02? I've finally received everything from my last order with a second shipping. I now have my two Diatone Mamba FPV soldering practice boards, a flux syringe, desoldering braid, tip cleaner etc... I've borrowed my team's soldering iron for too long i guess but they are cool so it's okay, and I also have my silicone mat, wires from earlier and some tin.
+Remember the parcel from La Caméra Embarquée that had apparently decided to take a whole month of holiday at Marignane in Part 02? I've finally received everything from my last order in a second shipment. I now have my two Diatone Mamba FPV soldering practice boards, a flux syringe, desoldering braid, tip cleaner, etc... I've probably been borrowing my team's soldering iron for too long, but they're cool, so it's okay. I also have my silicone mat, wires from earlier and some solder.
 
 ![cam order](../../images/blog/cam_embarquee_order.png)
 
@@ -286,7 +331,7 @@ I wanted to practise with something costing €2.90 before putting the iron anyw
 
 ### 06.1 // Understand the tools before touching the board
 
-Solder is a metal alloy with a relatively low melting temperature. When it melts and wets the copper pad and conductor, it creates an electrical and mechanical connection as it solidifies. Wetting describes the way molten solder spreads and adheres to a surface. Oxide layers make that process harder, which is where flux comes in. Someone i wouldn't point here like to say flux is like lub, the more you put, the more fun you have... More seriously flux helps remove oxides and prevents further oxidation during heating.
+Solder is a metal alloy with a relatively low melting temperature. When it melts and wets the copper pad and conductor, it creates an electrical and mechanical connection as it solidifies. Wetting describes the way molten solder spreads and adheres to a surface. Oxide layers make that process harder, which is where flux comes in. Someone I won't name here likes to say that flux is like lube: the more you use, the more fun you have... More seriously, flux helps remove oxides and prevents further oxidation during heating.
 
 | Tool                                    | What I use it for                                          |
 | -----------------------------------------| ------------------------------------------------------------|
@@ -304,15 +349,16 @@ A small chisel tip is often more useful than a needle-shaped tip because it make
 
 The alloy matters too ! A typical leaded solder melts around 180°C, while common lead-free SAC alloys melt around 220°C.
 
-Typical starting setpoints for a small practice joint are around 320–350°C for leaded solder and 350–370°C for lead-free solder, adjusted to the alloy, tip and board. 
+Typical starting setpoints for a small practice joint are around 320–350°C for leaded solder and 350–370°C for lead-free solder, adjusted to the alloy, tip and board.
 
 If solder won't flow, check the tip, flux and contact area instead of immediately turning up the temperature.
 
-Some safety worth knowing !
+A few safety tips worth knowing !
 
-I'll work on an unpowered practice board with good lighting but I have no fume extraction so i'll do by apnee and i will open my windows and use my air extraction. If you have a fan might be a good idea to not inhale fumes... 
+I'll work on an unpowered practice board with good lighting, but I have no dedicated fume extractor, so I'll be holding my breath, opening my windows and using my ventilation. If you have a fan, it might be a good idea to use it to avoid inhaling fumes...
 
-Also note that Isopropyl alcohol is flammable, so it stays away from the hot iron and the board until the work has cooled. 
+Also note that isopropyl alcohol is flammable, so it stays away from the hot iron and the board until the work has cooled.
+
 If the solder contains lead, wash your hands after handling it and keep food away from the bench.
 
 ### 06.2 // Exercise 1: tin a pad and a stranded wire
@@ -335,7 +381,6 @@ The result I'm looking for is a uniformly wetted wire end with no stray strands,
 
 <!-- TODO PHOTO: before + element -->
 
-
 Once the wire and pad are tinned, the idea is to melt their solder together. I want to start with the larger pads on the practice PCB, then move toward smaller ones.
 
 1. Place the tinned end flat against the tinned pad and hold it steady with tweezers.
@@ -352,7 +397,6 @@ A good joint should wet both surfaces and have a smooth transition between the c
 
 <!-- TODO PHOTO: before + element -->
 
-
 For this exercise I use two scraps of wire and heat-shrink tubing. Before joining them, slide the tubing onto one of the wires and move it far enough away from the iron that it doesn't shrink prematurely. Strip and lightly tin both ends. Overlap the exposed ends, hold them still and heat them until the solder joins the two conductors. Let the splice cool, inspect it and check continuity. Then cover the entire exposed section with the tubing and shrink it with a suitable heat source.
 
 This is also an opportunity to see how a soldered wire becomes rigid near its joint. On actual hardware, insulation and strain relief are separate requirements: the heat-shrink covers exposed metal, while cable support prevents repeated mechanical stress at the solder joint.
@@ -362,7 +406,6 @@ This is also an opportunity to see how a soldered wire becomes rigid near its jo
 ### 06.5 // Exercise 4: create a solder bridge and remove it
 
 <!-- TODO PHOTO: before + element -->
-
 
 A solder bridge is an unintended connection between two pads. I want to create one deliberately on two independent pads of the unpowered practice PCB, so I know how to recognise and remove it later. Before starting, I'll check with the multimeter that the selected pads are actually isolated from each other.
 
@@ -393,10 +436,10 @@ For the last exercise I will work with both my wire sizes on the corresponding p
 
 ### 06.8 // Check the results
 
-I'll keep the failed joints on the board, since they're probably more useful to photograph than the ones I eventually get right. They will be good example of what to not do !
+I'll keep the failed joints on the board, since they're probably more useful to photograph than the ones I eventually get right. They will be good examples of what not to do !
 
 <!-- TODO PHOTO: both practice PCBs after the exercises, including mistakes and repaired joints. -->
 
-I still have to complete these exercises before soldering the actual electronics. I din't talk that much of my smoke/ShortSaver but it will be used for the final powered checks.  
+I still have to complete these exercises before soldering the actual electronics. I didn't talk much about my smoke stopper/ShortSaver, but it will be used for the final powered checks.
 
 Next : Part 06 is where the soldering, physical assembly and staged bench checks of the real aircraft will take place (finally !!!).

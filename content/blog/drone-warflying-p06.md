@@ -11,7 +11,7 @@ episode: 6
 ---
 
 {{< callout title="Articles under heavy construction" >}}
-This is my mechanical build log, with the dry-fit order and fastener notes recorded while designing the parts. I still need to check several screw quantities/lengths, add the assembly photographs and complete the soldering and powered checks.
+This project is still in its early stages, so this article will probably be updated frequently.
 {{< /callout >}}
 
 {{< callout title="TL;DR // What you will learn" >}}
