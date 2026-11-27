@@ -104,8 +104,6 @@ How do you keep finding meaning in your work or in technical craft while increas
 
 How do I avoid being a meat proxy in 5 years ? 
 
-I don't pretend to have an answer. But there are so many things we can still discuss as long as it affects our domain this deeply.
-
 I had known for a long time I wanted to build something again. \
 
 Something physical. \
@@ -145,9 +143,7 @@ Still, the idea stuck in my head.
 
 So the project slowly became more concrete and realistic; I wanted to build an FPV quadcopter carrying a Linux companion computer, its own power subsystem and additional radio/network interfaces, and see whether it could be that useful during operations.
 
-That's what this series of articles is about.
-
-I will show you every layer well enough to design it, build it, break it, repair it, use it.
+I wanted to creat this serie of articles to show you every layer well enough so you can design it, build it, break it, repair it, use it too.
 
 ------------------
 
@@ -165,16 +161,13 @@ Those categories obviously overlap, for example :
 
 - Phishing combines a technical delivery mechanism with social engineering.
 - Tailgating combines social manipulation with physical intrusion.
-
 - bypassing NAC involves the interaction between networks and physical access.
-
-Wireless infrastructure sits in a similarly awkward place.
 
 A Wi-Fi access point, Bluetooth device or IoT radio can be part of an internal information system while simultaneously exposing radio signals outside the physical perimeter that supposedly protects it.
 
-That boundary is what I want to explore because physical intrusion can be difficult depending on the level of awareness, training, mitigations and time available.
+Physical intrusion can be difficult depending on the client's controls, staff awareness and the time available for an engagement.
 
-It requires preparation, timing, social skills, operational security and often a healthy amount of luck.
+It requires preparation, timing, social skills, operational security and often a small amount of luck.
 
 In some environments, simply getting close enough to the infrastructure you want to observe can become the main constraint.
 
@@ -186,13 +179,14 @@ Bluetooth and IoT devices can have much shorter practical ranges.
 
 And sometimes the interesting physical location simply isn't accessible from ground level.
 
-This is where an aerial platform becomes interesting. A drone can move a radio receiver vertically as well as horizontally.
 
-It can potentially inspect radio environments from angles that are difficult to reach from the ground.
+A drone adds vertical movement to the receiver's observation path.
+
+
 
 It can also provide useful physical reconnaissance information about rooftops, access paths, cameras, external equipment, possible landing areas or simply a better understanding of the geometry of a site.
 
-One scenario that originally motivated the project is the one below :
+One scenario that originally motivated the project is this one below :
 
 During an engagement, fly close to a building remotely from the hotel, land the quad onto the roof of the target, shut down the power-hungry flight systems while keeping a low-power companion computer alive, and use that computer as a remotely administered wireless assessment computer.
 
@@ -200,9 +194,7 @@ During an engagement, fly close to a building remotely from the hotel, land the 
 
 ## 02 // capabilities of the red team drone
 
-Before buying motors, antennas or cheap electronic boards from the Internet, I needed to define what I actually wanted the drone to do.
-
-Otherwise this project would very quickly become the hardware equivalent of installing every Kali tool because maybe one of them will be useful someday without knowing what's installed.
+I started by writing down the capabilities I wanted before ordering the hardware.
 
 The first version therefore has two separate capability sets:
 
@@ -225,9 +217,6 @@ The first version therefore has two separate capability sets:
 All of the companion-side capabilities should eventually live behind a small framework I'm building for the project.
 
 The current idea is to use Rust for most of the project, with Python if needed where using existing libraries makes more sense than rewriting half of the wireless ecosystem because I suddenly developed a personality disorder.
-
-The software architecture gets its own article once I reach the Orange Pi.
-
 For now, the main requirements are simple:
 
 - small / light footprint
@@ -241,14 +230,14 @@ For now, the main requirements are simple:
 
 | Feature                               | Purpose                                                                  | v1 priority |
 | ---------------------------------------| --------------------------------------------------------------------------| -------------|
-| Stable manual flight                  | The project becomes significantly less useful if converted into confetti | Required    |
+| Stable manual flight                  | Maintain attitude and respond to pilot input                              | Required    |
 | Reliable RC link                      | Maintain control over the aircraft                                       | Required    |
 | GNSS positioning                      | Positioning, telemetry and navigation support                            | Required    |
 | Companion-computer power              | Keep the payload electrically independent and stable                     | Required    |
 | Flight telemetry exposed to companion | Correlation of cyber/RF data with aircraft position/state                | Required    |
 | Companion isolation                   | Payload crash must not interfere with flight control                     | Required    |
 | Failsafe / Return-to-Home             | Recover safely after selected failure conditions                         | High        |
-| Long-range-oriented efficiency        | Carry additional payload without destroying endurance                    | High        |
+| Long-range-oriented efficiency        | Carry the additional electronics within the energy budget                  | High        |
 | Recorded FPV feed from ground         | Useful for engagement evidence                                           | High        |
 | Independent payload startup/shutdown  | Better energy management on the ground                                   | Medium      |
 | Autonomous mission planning           | Enable planning for operations                                           | Optional    |
@@ -257,7 +246,7 @@ For now, the main requirements are simple:
 
 ## 03 // State of the art 
 
-Before making the screwdriver-3000, it is generally a good idea to check whether somebody has already invented the screwdriver. And of course wireless reconnaissance from moving platforms is obviously not new.
+Wireless reconnaissance from moving platforms predates drones.
 
 ### Wardriving
 
@@ -299,7 +288,7 @@ And this is where the available material becomes surprisingly fragmented.
 
 Searching for wardriving produces decades of tools, writeups, datasets and projects.
 
-Searching for warflying usually produces a much lighter output (could also be a Dunning–Kruger :p ):
+Searching for warflying has produces for me a much lighter output...
 
 - research experiments by hobbyists attaching Wi-Fi hardware or whatever to commercial drones
 - a few (un)documented conference talks
@@ -357,30 +346,27 @@ Signals can also bend around obstacles through diffraction, or reach the receive
 
 With this in mind, the RF environment observed from the street can be quite different from the one observed several meters above it.
 
-Having direct line-of-sight helps but it isn't the only thing that matters. There is also the Fresnel zone, which is an ellipsoidal area around the direct radio path. It can still be obstructed even when two antennas can technically see each other.
+The first Fresnel zone is the volume around the direct path in which indirect paths have a path-length excess of less than half a wavelength. An obstacle can therefore affect reception even when the geometric line of sight is clear.
 
 ![Fresnel zone around a radio path](../../images/fresnel_zone.png)
 
-Antenna placement, shape and polarization also matter. \
-On a drone this becomes particularly important because the battery, carbon frame and electronics all sit pretty close to the antennas and signal strength alone isn't the only important thing.
+Polarisation describes the orientation of the electric field of an electromagnetic wave. Antennas with mismatched polarisation couple less efficiently. \
+
+Conductive materials near an antenna, including the carbon frame, can alter its impedance and radiation pattern.
 
 ![Antenna polarization](../../images/polarization.jpg)
 
-As mentioned, the different kinds of antennas can have a big impact on range / reception. For your information, here are some of the different types of antennas; I am looking at several antenna designs for this build, including mushroom, dipole and patch antennas. Some of the common types are shown here:
+I'm looking at several antenna designs for this build, including mushroom, dipole and patch antennas. These differ in radiation pattern and polarisation:
 
 ![Common radio antenna types](../../images/type_of_antenna.png)
 
-RSSI stands for received signal strength indicator, while SNR (signal-to-noise) compares that signal against the surrounding noise floor. A stronger RSSI doesn't necessarily mean that an access point is closer. \
+RSSI is a receiver's indication of received signal strength, often reported in dBm. SNR is the ratio of signal power to noise power, usually expressed in dB. \
 
-It depends on transmission power, antenna gain, obstacles, reflections and interference. \
+RSSI depends on transmit power, antenna gain, propagation losses and multipath, so it cannot identify distance on its own.
 
-All that can change what the receiver sees.
+The received signal therefore depends on the propagation path as well as distance.
 
-Moving vertically can  reveal a different RF environment rather than simply a "stronger" one.
-
-So the drone feels promising as it could make us able to discover different radio emitter. 
-
-But to do so in a red team context we will also have to take into account endurance, mobility, max altitude, payload, durability, discretion, cost, complexity, accessibility to the target, setup, legal burden....... 
+For a red-team engagement, I also have to account for endurance, payload, cost, accessibility and flight regulations.
 
 For conventional SSID mapping/wardriving, a car, bicycle or backpack will usually be much simpler. \
 
@@ -390,9 +376,7 @@ What the drone uniquely brings is three-dimensional mobility and access to obser
 
 ## 05 // The challenge of choosing the right FPV hardware
 
-I wanted a quad large enough to carry additional electronics, efficient enough to remain useful once those electronics are installed, and open enough so I can share it / modify almost anything if needed. I also want it to be reliable, with the companion computer fault-tolerant enough that an error in a process on the companion computer doesn't also mean losing the mission/the drone.
-
-FPV drones grew out of the RC and racing communities, and the ecosystem around them has become surprisingly mature. 
+FPV drones grew out of the RC and racing communities.
 
 Motors, flight controllers, ESCs, radio receivers, GNSS modules, cameras, video transmitters and carbon frames are now available as fairly standardized building blocks and some are open source.  \
 
@@ -410,7 +394,7 @@ If an antenna needs to sit ten centimeters away from the frame, you can build a 
 
 In this journey, FreeCAD (a 3D engineering/modeling open source alternative to SolidWorks) has become an important part of my design process
 
-A typical commercial camera drone gives you a very polished quad, but most of the interesting engineering decisions have already been made by somebody else at DJI or whatever other brand. \
+A commercial camera drone comes with an integrated airframe, electronics and firmware.
 
 With a custom FPV build, the aircraft becomes closer to a flying chassis. \
 I can decide where the compute lives, how it is powered, which radios it carries, where the antennas go, which firmware controls the aircraft and how the different systems communicate.
@@ -435,19 +419,14 @@ Ukraine's drone industry scaled this approach very aggressively; they report pro
 
 For this first version, I decided to build around a 7-inch "long-range" quadcopter.
 
-It gives me considerably more space and payload margin than a typical 5-inch freestyle drone or 3/3.5-inch racing drone while remaining inside the world of relatively common FPV components. \
-
-Efficiency also matters much more to me than aggressive acrobatics. \
-I want enough thrust to carry the payload comfortably, then spend as little energy as practical keeping the entire thing in the air.
-
-The exact component selection deserves much more than a shopping list, so the next article will go through the frame, motors, propellers, ESC, flight controller, GPS, receiver, FPV system, battery and power architecture individually plus all the things I had to buy on the side (screws, electrical tape, etc...).
+The larger frame leaves room for the additional electronics; my priority is efficient cruising rather than acrobatics.
 
 ------------------
-
 
 ## 06 // What does a warflying mission actually look like ?
 
 The usage I have in mind corresponds to the following sequence : 
+
 
 ```mermaid
 sequenceDiagram
@@ -465,7 +444,6 @@ sequenceDiagram
         Operator->>Drone: Arm and take off
         activate Drone
     end
-
     rect rgb(244, 246, 250)
         Note over Operator,C2: 02 - Mission execution
         alt Warflying / RF Discovery
@@ -493,7 +471,6 @@ sequenceDiagram
             end
         end
     end
-
     rect rgb(239, 247, 242)
         Note over Operator,C2: 03 - Shutdown and recovery
         Operator->>C2: Request mission stop
@@ -568,10 +545,6 @@ I really think that a drone gives us one more weird place from which that chain 
 
 ## 08 // Addressing the elephant flying in the room
 
-Now we need to talk about the part that can ruin this project much faster than a badly soldered ESC. 
-
-**Regulation.**
-
 I'm building this in France, and I may want to use it elsewhere in mission later. 
 
 A drone being physically capable of flying somewhere does not mean I am allowed to fly it there, and having authorization to test a company's network does not automatically grant authorization to conduct any possible flight around the company's buildings.
@@ -621,6 +594,7 @@ The scenario has to be designed around the local aviation framework rather than 
 The UK drone framework changed in January 2026.
 
 The CAA's current Open Category retains the 120 m / 400 ft height limit and requires direct visual sight of the aircraft. Registration and pilot requirements depend on weight, class and camera equipment, with the current system using Flyer IDs and Operator IDs. \
+
 More advanced operations belong under the Specific Category and have their own qualification and authorization requirements.
 
 For a self-built aircraft, exact weight and operating environment again become very important.

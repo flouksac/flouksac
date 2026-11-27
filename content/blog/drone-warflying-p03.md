@@ -18,9 +18,13 @@ This project is still in its early stages, so this article will probably be upda
 I start with a bare Skystars H743 and an Ubuntu laptop. We identify the firmware already on the board, find the sensors and pin assignments through Betaflight, sort out Linux serial permissions and check STM32's DFU mode. The ArduPilot is being flashed and we discover QGroundControl. 
 {{< /callout >}}
 
-## 00 // ArduPilot instead of Betaflight?
+## 00 // ArduPilot instead of Betaflight ?
 
-When I first started looking into FPV, I assumed I'd use Betaflight. Most builds I found used it, especially for freestyle and racing. For this flying Linux computer, though, I need the flight controller to handle navigation, telemetry and autonomous flight while the Orange Pi does its own thing.
+If you are not familiar with what a firmware is, here is a definition just for you : 
+
+> A firmware is a specialized software embedded directly inside a hardware device to control how it starts up, operates, and communicates with other components. It is stored in non-volatile memory (such as ROM or flash memory), meaning it stays intact even when the device powers off.
+
+When I first started looking into FPV, I assumed I'd use Betaflight firmware. Most builds I found used it, especially for freestyle and racing. For this flying Linux computer, though, I need the flight controller to handle navigation, telemetry and autonomous flight while the Orange Pi does its own thing.
 
 ArduPilot makes more sense for that setup. MAVLink gives me an established way to exchange telemetry and commands with the companion computer, and the navigation side is already well developed.
 
@@ -30,7 +34,7 @@ There's also a fair bit of history behind these projects, from the MultiWii days
 
 A small anecdote: around 2010, Alexandre Dubus ("Alexinparis") helped make multirotor stabilization much more accessible with MultiWii, using sensors salvaged from Nintendo Wii accessories. A ridiculous amount of firmware history follows from those early projects, although ArduPilot has its own separate lineage. It's been around for ages; I hope it sticks around. ;)
 
-## 01 // What did I actually receive?
+## 01 // What did I actually receive ?
 
 As mentioned in the previous article, I ordered a **Skystars H743 HD Dual Gyro + AM60 AM32** stack. The FC I received looks much closer to the old **Skystars H7 HD** pinout than the V2/V3 pinout shown in the [ArduPilot documentation](https://docs.ardupilot.org/copter/docs/common-skystarsh7hdv2.html). Meanwhile, the photos on [Rotorama](https://www.rotorama.com/product/skystars-h7-dual-gyro-am60-am32-2) resemble my board, especially the red vibration-damping grommets and the absence of a sticker on the main chip. Great. Two shops, several names and no obvious revision number.
 
@@ -296,7 +300,7 @@ lsusb | grep -i '0483:df11'
 sudo dfu-util -l
 ```
 
-![DFU](../../images/blog/dfu.png)
+![DFU](../../images/blog/DFU.png)
 
 A successful result contains USB ID **`0483:df11`**, the STM32 system DFU bootloader. In this mode, the normal Betaflight serial interface (`0483:5740`) disappears. If `lsusb` still shows `0483:5740`, I disconnect USB and repeat the BOOT sequence.
 
@@ -337,3 +341,33 @@ And then, when i move the drone, the gyroscope change on the screen and i become
 
 ArduPilot trough QGroundControl exposes board orientation, frame kind, serial-port assignments, GPS, receiver input, motor outputs, battery monitoring and failsafes. The FC is still bare, so I leave the real calibration and motor checks for the assembled build. I just did a calibration testwith the accelerometer in 6 positions so i was sure it works.
 
+## 06 // Reserve the serial interfaces
+
+As mentioned in the previous article, one of the reasons I chose this FC was its eight UARTs.
+
+I've already drawn the electrical schematic for my build, which I'll share in part 05 when we get to the wiring and soldering. Because i thing that it makes more sense to present it now (even with some abstraction), here's how I plan to use the serial interfaces on my Skystars H7HDv2:
+
+| Physical interface | ArduPilot port | Default assignment | My assignment |
+|---|---|---|---|
+| USB | `SERIAL0` | MAVLink | Ground station |
+| UART1 | `SERIAL1` | RC input | RadioMaster RP4TD (CRSF) |
+| UART2 | `SERIAL2` | MAVLink2 | Orange Pi Zero 2W |
+| UART3 | `SERIAL3` | ESC telemetry | ESC telemetry |
+| UART4 | `SERIAL4` | GPS | HGLRC M100-5883 |
+| UART5 | `SERIAL5` | SmartAudio | SpeedyBee TX800 (IRC Tramp) |
+| UART6 | `SERIAL6` | DisplayPort | Unused |
+| UART7 | `SERIAL7` | User | Unused |
+| UART8 | `SERIAL8` | User | Unused |
+
+`SERIALx` in ArduPilot refers to a logical port number. The mapping between these logical ports and the physical UARTs is defined in the board's hardware definition file. 
+
+The protocol and baud rate of each port can be configured through the `SERIALx_PROTOCOL` and `SERIALx_BAUD` parameters.
+
+You can find more details in the [ArduPilot serial-port reference](https://docs.ardupilot.org/copter/docs/common-serial-options.html).
+
+
+<!-- TODO SHOW HOW ASSIGNEMENT WORKS... : annotate the actual UART and I²C pads on a photo of my FC once the target is confirmed. -->
+
+----
+
+More to come : presenting final configuration of the skystars FC... + simulator

@@ -2,7 +2,7 @@
 title: "RFC 1149 : Duh, Does The Pigeon Get an Upgrade ?! - part 05"
 date: 2026-11-22
 draft: true
-deck: "Voltage, current, regulators, UARTs and the wiring plan before I touch the soldering iron."
+deck: "Voltage, current, regulators, UARTs and the wiring plan plus some soldering iron training practice before final build."
 image: "images/thumbs/pigeon-goes-brrr.png"
 tags: ["fpv", "warflying", "crafting", "wifi"]
 playlists: ["Red Teaming Drone ?"]
@@ -11,149 +11,392 @@ episode: 5
 ---
 
 {{< callout title="Articles under heavy construction" >}}
-This is the electrical theory and wiring plan. The actual soldering and physical assembly happen in Part 06. Final pin assignments and measurements still need checking against my board.
+This project is still in its early stages, so this article will probably be updated frequently.
 {{< /callout >}}
 
 {{< callout title="TL;DR // What you will learn" >}}
-How the two batteries feed the propulsion, avionics and Linux payload; why voltage rails, current limits, grounds and UART logic levels matter; and how I plan to check every connection before applying power. The soldering workflow and the real test results belong to the next chapter.
+You'll see how I design the electronics, how electricity works, how to read a wiring diagram, how to solder and how to test your work on a practice PCB before building the real thing.
 {{< /callout >}}
 
 ## 00 // Learning electronics the expensive way
 
-Hardware was part of the attraction of this project. I've spent years around computers, but I had barely touched embedded electronics or serious soldering. I started with a multimeter, a precision screwdriver kit and a laptop. The shopping list grew into a miniature workshop surprisingly fast.
+Hardware was part of the attraction of this project. I've spent more than half of my life around computers, I'm familiar with computer hardware and I've built a bunch of PCs, servers, NAS etc... but I had barely touched embedded electronics or done any serious soldering on a project I could really mess up.
 
-I want this part to be understandable to someone with the same starting point, because all the acronyms become a lot less mysterious once you trace a real wire from one component to another. The actual soldering and physical assembly will happen in Part 06. First, I need to know what every connection does.
+I want this part to be understandable to someone with the same starting point, because all the acronyms become a lot less mysterious once you trace a real wire from one component to another. \
+The actual soldering of the drone and physical assembly will happen in Part 06. I know, it comes late, I've kept you in suspense until now but after this article it's the real build !!! But first, we need to understand how electricity works and try to remember my physics classes...
 
 ## 01 // Four equations and a battery
 
-Voltage is the electrical potential difference between two points. Current is the amount of charge flowing. Resistance describes how strongly a conductor or component resists that flow. Power is the rate at which energy is consumed; energy tells me how long a battery can sustain a load.
+Voltage is the electrical potential difference between two points (the energy transferred per unit of charge). Current is the amount of electric charge flowing per second. Resistance describes how strongly a conductor or component opposes that flow. Power is the rate at which energy is transferred or consumed. And energy is how long a battery can sustain a load if I know its power consumption.
 
-| Quantity | Symbol | Unit | What it tells me here |
-|---|---|---|---|
-| Voltage | V | volts (V) | Whether a component can tolerate its supply rail |
-| Current | I | amperes (A) | What the wire, connector, regulator and battery must carry |
-| Resistance | R | ohms (Ω) | Cable losses, heating and voltage drop |
-| Power | P | watts (W) | Instantaneous electrical demand |
-| Energy | E | watt-hours (Wh) | Battery runtime at a given average load |
+| Quantity   | Symbol | Unit                    | What it tells me here                                      |
+| ------------| --------| -------------------------| ------------------------------------------------------------|
+| Voltage    | V      | volts (V)               | Whether a component can tolerate its supply rail           |
+| Current    | I      | amperes (A)             | What the wire, connector, regulator and battery must carry |
+| Resistance | R      | ohms (Ω <- like kratos) | Cable losses, heating and voltage drop                     |
+| Power      | P      | watts (W)               | Instantaneous electrical demand                            |
+| Energy     | E      | watt-hours (Wh)         | Battery runtime at a given average load                    |
 
-`V = I × R` and `P = V × I`. For battery planning, `E (Wh) ≈ nominal voltage (V) × capacity (Ah)`.
+A more explicit image, as it speaks a thousand words:
 
-My **Kaëlion 6S 5000 mAh** is rated at **21.6 V nominal**, **108 Wh** and **45 A maximum discharge**. Its nominal voltage isn't the fully charged voltage: six lithium-ion cells at around 4.2 V reach **25.2 V** in series. Anything connected straight to the battery needs to tolerate that voltage and the transients produced by the motors and ESC.
+![elec](../../images/blog/elec.png)
 
-The **60 A** marking on each ESC channel doesn't turn a **45 A** battery into a 240 A supply. The combined aircraft demand still comes from the same battery. With four 2807 motors, the real propeller/current curve matters much more than a maximum number printed on the ESC carton.
+Two of the electrical laws you need at first are `V = I × R` and `P = V × I`. The first is Ohm's law for an ohmic conductor. The second gives electrical power. Combine them and you get `P = I² × R`, which is particularly useful when looking at the heat dissipated by resistive parts of a circuit.
 
-## 02 // Two energy sources, several voltages
+A last one for battery planning we've already seen, `E (Wh) ≈ nominal voltage (V) × capacity (Ah)`.
 
-I chose a separate phone powerbank for the Linux payload. The Kaëlion runs the motor/ESC system and, through the flight stack's appropriate power paths, the FC, GNSS, receiver and FPV equipment. The **10.100QC** supplies the Orange Pi through 5 V USB.
+My **Kaëlion 6S 5000 mAh** is rated at **21.6 V nominal**, **108 Wh** and **45 A maximum discharge**. The first figure describes its nominal voltage, the second its stored energy and the third the current the pack is rated to deliver. Its nominal voltage isn't the fully charged voltage because six lithium-ion cells at around 4.2 V reach **25.2 V** in series. \
+Anything connected straight to the battery needs to tolerate that voltage and the transients produced by the motors and ESC.
 
-```mermaid
-flowchart TB
-    B["Kaëlion 6S / 21.6 V nominal"] --> ESC["Skystars AM60 ESC"]
-    ESC --> M["Four EMAX motors"]
-    ESC --> FC["Skystars H743 FC / regulated rails"]
-    FC --> GNSS["GNSS + compass"]
-    FC --> RX["RP4TD / CRSF"]
-    FC --> FPV["Caddx camera + TX800 VTX (verified rail required)"]
-    PB["10.100QC powerbank / 5 V USB"] --> PI["Orange Pi Zero 2W"]
-    PI --> HUB["Optional USB hub and RF interfaces"]
-    FC <-->|"MAVLink UART + shared signal ground"| PI
+## 02 // How to think about an electrical circuit
+
+### 02.1 // From the battery to the load
+
+Let's forget the drone for a moment and take a 5 V DC source and a 100 Ω resistor. Connect the resistor across the two terminals and you have a complete circuit (wow that's magic). Using Ohm's law, the current is `5 / 100 = 0.05 A`, or 50 mA. The resistor dissipates `5 × 0.05 = 0.25 W` as heat (there's always a loss and heat), so I would use a resistor rated above that value, for example 0.5 W.
+
+```text
+          I = 50 mA
+     +------------------+
+     |                  |
+  +  |                [100 Ω] <- resistance
+    5 V                 |
+  -  |                  |
+     +------------------+
 ```
 
-This is the **logical** diagram; it doesn't describe the FC's exact pad names or the ESC's specific regulated outputs. Those will come from the verified Skystars revision and the pin-by-pin diagram at the end of this chapter.
+A circuit needs a closed path. Open a switch anywhere in this loop and the current stops. \
+Short the resistor with a wire and the current is now limited primarily by the resistance of the source and wiring, potentially enough to destroy them. It's called a short circuit.
 
-<!-- TODO IMAGE: draw an actual voltage-domain diagram with exact input ranges, regulator output capacities and the powerbank's measured USB rail. -->
+The voltage written on a power supply describes the potential difference it provides. \
+Its current rating describes how much it can supply under specified conditions. A regulated 5 V / 3 A supply powering a 5 V device that draws 200 mA will normally deliver those 200 mA. The load determines its demand at that voltage. This is why a supply with a larger current rating can be perfectly suitable for a small device, provided the voltage and other electrical characteristics match.
 
-## 03 // Regulators, BECs and the temptation to wire everything to 5 V
+### 02.2 // Series, parallel and Kirchhoff's laws
 
-A **buck** regulator steps voltage down, a **boost** steps it up, and a **buck-boost** can do either. A **BEC** is a regulator used to provide suitable power to onboard electronics. The key specifications are input-voltage range, output voltage, continuous and peak current, efficiency, ripple, heat and physical size.
+Two components in series share the same current. Their voltage drops add up to the source voltage (Kirchhoff's voltage law, for a lumped circuit). Two components in parallel share the same voltage, and the currents in their branches add together at the junction (Kirchhoff's current law).
 
-I don't need to add a new 5 V buck for the Orange Pi in the present design, because the companion has its own powerbank. The VTX, camera, GNSS and receiver still need their correct supply outputs and a check of how much current those outputs can actually provide.
+Some cool ascii art for ya : 
+```text
+Series                         |  Parallel
+                               |  
+ +5V ----[R1]----[R2]---- GND  |  +5V ----+--------+
+                               |          |        |
+                               |         [R1]     [R2]
+                               |          |        |
+                               |  GND ----+--------+
+```
 
-| Consumer | Planned supply | Check before connecting |
-|---|---|---|
-| Four motors | 6S battery through ESC | Propeller-specific current demand and 45 A battery limit |
-| H743 FC | Skystars stack power path | Actual board revision, FC input and onboard regulated rails |
-| HGLRC M100-5883 | Compatible regulated supply | Rated voltage, pinout and I²C/UART levels |
-| RP4TD | Regulated 5 V | Current budget, TX/RX pin mapping |
-| Caddx Ratel 2 | Camera-compatible regulated rail | Camera input range; whether using the VTX's camera output |
-| SpeedyBee TX800 | **3.7–5 V input** | Available rail current and airflow at higher RF powers |
-| Orange Pi Zero 2W | **5 V USB powerbank** | Startup peak, powerbank output rating and cable drop |
-| USB hub + RF adapters | From Orange Pi/USB power path | Total peak load and whether a powered hub is required |
+Take two 100 Ω resistors and the same 5 V source:
 
-A regulator rated for a given current may still have thermal limits in a cramped enclosure. I'll measure the 5 V rails *under load* rather than trust a no-load multimeter reading.
+| Connection | Equivalent resistance | Current from source | Voltage across each resistor |
+| ------------| ----------------------:| --------------------:| -----------------------------:|
+| Series     | 200 Ω                 | 25 mA               | 2.5 V                        |
+| Parallel   | 50 Ω                  | 100 mA              | 5 V                          |
 
-## 04 // Capacitors, TVS diodes and my little RUSH board
+Most electronic devices that require the same supply voltage are connected in parallel across a pair of supply rails. A rail is simply a common electrical connection distributing a given supply voltage or reference to several parts of a circuit. The current rating of the regulator supplying that rail has to cover the sum of those devices' demands.
 
-The **RUSHFPV PFB Lite** has TVS diodes and a **35 V / 470 µF capacitor**. The capacitor provides local energy storage across the input rails, helping absorb fast supply disturbances. A TVS diode limits some voltage spikes by conducting when the voltage rises above its clamping region.
+### 02.3 // Ground, voltage drop and wires
 
-The Skystars stack also came with its own larger capacitor. I need to review where those parts belong in the battery/ESC circuit, how the grounds and positive rails connect, and whether the 35 V ratings leave enough room for the transients of a fully charged 6S system.
+In a small DC circuit, GND usually denotes the reference node from which we measure other voltages. It also often acts as the return path for supply current. A battery-powered circuit can have a ground without any connection to the Earth (it sounds groundbreaking i know ;)).
 
-The RUSH board is **not** a 5 V regulator, and it isn't a substitute for a fuse or correct polarity. I won't assume that two capacitors thrown somewhere on the frame solve all the motor noise either.
+Real wires have resistance. For example, take a complete supply and return path with a total resistance of 0.1 Ω. At 2 A, it loses `2 × 0.1 = 0.2 V` and dissipates `2² × 0.1 = 0.4 W`. At 4 A, the voltage drop doubles but the heat quadruples to 1.6 W. The same 5 V regulator can therefore give a device substantially less than 5 V once a cable and its connectors are involved.
 
-<!-- TODO IMAGE: close-up of capacitor polarity and the two intended battery/ESC attachment points; photograph actual markings before soldering. -->
+Wire sizes are often expressed in AWG (American Wire Gauge). A smaller AWG number means a larger conductor cross-section. Here are the two sizes I bought, compared using nominal copper conductor dimensions :
 
-## 05 // Grounds and logic levels
+| Wire size | Copper cross-section | Approximate DC resistance at 20°C |
+| -----------| ---------------------:| ----------------------------------:|
+| 18 AWG    | 0.82 mm²             | 21 mΩ/m                           |
+| 26 AWG    | 0.129 mm²            | 134 mΩ/m                          |
 
-A DC circuit needs a return path. On the main supply, that return carries motor and avionics currents. For the data connection between the FC and Orange Pi, the two devices also need a common electrical signal reference, even though their power comes from separate batteries.
+The first one is the biggest one, it will be used for parralels capacitor in front of the battery 
+![The thicker silicone power cable I bought](../../images/blog/big_cables.webp)
 
-A UART is a digital interface. Its logic-level voltage is **not** the 5 V supply voltage just because the same module runs on 5 V. I must verify the Skystars UART levels and the Orange Pi's **3.3 V GPIO UART** compatibility before joining any signal pins. Never put a battery or 5 V power rail on a 3.3 V data pin.
-
-<!-- TODO IMAGE: simple three-wire FC-to-Orange Pi UART schematic with TX/RX crossing and shared GND, using verified board pins. -->
-
-## 06 // UART: two wires and a lot of ways to get it wrong
-
-An ordinary UART link is full duplex: one side's **TX** goes to the other side's **RX**, and vice versa. Both sides need the same baud rate and compatible logic voltages. Ground gives those voltages a shared reference.
-
-The FC will eventually send MAVLink telemetry to the Orange Pi over a reserved UART. The RP4TD uses its own serial connection for CRSF/ExpressLRS. The GNSS receiver and compass have their own interfaces, and VTX control may take another port. I'll map **actual pads to ArduPilot's logical `SERIALx` parameters** rather than assume printed `TX2` automatically means `SERIAL2`.
-
+The second one which is thiner is more precise and might be easier to solder on uart... 
 ![26 AWG wiring I bought for serial signals](../../images/blog/uart_cables.webp)
 
-Useful reference: [ArduPilot's serial-port configuration](https://docs.ardupilot.org/copter/docs/common-serial-options.html).
+Warning that sometimes vendors doesn't really respects their own AWG value. It is a kind of scam because copper is the expensive part.
 
-## 07 // Wire gauge, connectors and strain relief
+### 02.4 // A few components you'll encounter on a PCB
 
-I bought thicker silicone wire for power, thinner wire for signals, and enough heat-shrink to make a small craft store jealous. Each path has different electrical and mechanical demands.
+A PCB (printed circuit board) contains copper tracks connecting components. The coloured solder mask covers most of those tracks. The exposed metal areas where components and wires attach are called pads. Vias are plated holes that connect different copper layers. On a multimeter, two distant pads can therefore have continuity even when there is no visible track between them on the surface.
 
-| Path | Cable / connector plan | What I'll validate |
-|---|---|---|
-| Battery to ESC | XT60 and appropriately sized silicone power wire | Polarity, current rating, mechanical retention |
-| ESC to four motors | Motor leads and suitable phase-wire splices | Routing, insulation, distance from propellers |
-| FC to RP4TD / GNSS | Thin flexible signal and regulated-supply wires | Actual pins, strain relief, electrical clearance |
-| FC to TX800/camera | Correct video and control harness | 5 V supply capacity, video ground and connector orientation |
-| Orange Pi power | USB cable from the existing powerbank | Cable loss, connector fit, actual load |
-| FC ↔ Orange Pi | Three-wire TX/RX/GND link | Logic voltage, pinout and UART device mapping |
+| Component | Principle                                                        | Typical use                                                |
+| -----------| ------------------------------------------------------------------| ------------------------------------------------------------|
+| Resistor  | Opposes current; dissipates energy                               | Current limiting, voltage dividers, pull-ups               |
+| Capacitor | Stores charge in an electric field                               | Supply decoupling, filtering, local energy storage         |
+| Inductor  | Stores energy in a magnetic field and opposes changes in current | Switching regulators, filters                              |
+| Diode     | Conducts preferentially in one direction                         | Rectification, polarity protection                         |
+| TVS diode | Conducts strongly during an overvoltage transient                | Limiting voltage spikes                                    |
+| MOSFET    | Voltage-controlled semiconductor switch                          | Switching power to loads, regulators and motor controllers |
 
-The carbon frame is electrically conductive and has sharp edges. A cable that clears the propeller in FreeCAD can still vibrate against an arm in flight. The routing needs insulation and some mechanical slack where parts move.
+A capacitor is especially interesting here. Its capacitance is measured in farads and its stored charge follows `Q = C × V`. When a load suddenly demands current, a charged capacitor can briefly supply some of it. Its voltage then falls according to `I = C × dV/dt`. For a given disturbance, a larger capacitance usually means less voltage change, although the capacitor's equivalent series resistance (ESR), inductance and placement also matter.
 
-![The thicker silicone power cable bought for the ESC and battery connections](../../images/blog/big_cables.webp)
+The voltage rating and polarity of a capacitor matter just as much as its capacitance. A polarised capacitor connected backwards or operated beyond its specifications can fail violently. It can also retain charge after disconnecting a supply, so check its voltage before working on the circuit.
 
-## 08 // My soldering references
+### 02.5 // DC, AC and voltage regulation
 
-I borrowed my team's soldering iron and have been learning the difference between a clean joint and a blob of solder that merely looks attached. The videos I kept coming back to were [this soldering tutorial](https://youtu.be/GoPT69y98pY), [this one](https://youtu.be/jz67KgHzXVw), and [this one](https://youtu.be/nTarXDkjVgg). For cable placement and clean assembly I also took inspiration from [this build-video series](https://youtu.be/3lZ8EN_rviM).
+You have read DC everywhere until now upper, DC means direct current. The current normally flows in one direction, as with a battery supplying a load. AC means alternating current, where its direction periodically changes. Electronic circuits can also switch a DC supply very rapidly to control how energy is delivered. A MOSFET is particularly useful for that because it can change between conducting and blocking states under electronic control.
 
-In Part 06 I'll photograph the actual joints and cable routes. The order I want to follow is: plan the route, cut and strip, tin the pads and wire ends where appropriate, solder, inspect under good light, clean the flux residue if required, then test electrically before hiding the joint under heat-shrink.
+A battery's voltage changes as it discharges, whereas digital electronics generally expect a fairly stable supply. A regulator converts or controls that voltage. A linear regulator dissipates approximately `(Vin - Vout) × Iout` as heat. A switching regulator uses energy-storage components and semiconductor switches to transfer energy more efficiently. You'll encounter these converter topologies:
 
-<!-- TODO IMAGE: macro comparison of a good joint, poor wetting and excessive solder, photographed on my practice boards. -->
+| Regulator  | Function                                       |
+| ------------| ------------------------------------------------|
+| Buck       | Produces a lower DC voltage                    |
+| Boost      | Produces a higher DC voltage                   |
+| Buck-boost | Can produce an output above or below the input |
 
-## 09 // The checks before the first battery connection
+For example, supplying a 5 V, 0.2 A circuit requires 1 W at the output. With a 12 V input and an assumed 90% efficient converter, input power is around 1.11 W and input current around 93 mA. That's why currents on different voltage rails can't simply be added together. Power provides the common basis for the budget.
 
-I'll use the multimeter and the Vifly ShortSaver 2 rather than treat the first plug-in as a test of luck.
+In RC hardware you'll often see BEC (Battery Eliminator Circuit). This is the name used for a supply intended to power electronics from an existing battery rather than requiring an additional receiver battery. When reading a BEC specification, look at its supported input range, output voltage, current rating and thermal conditions.
 
-| Check | Expected result | Actual result |
-|---|---|---|
-| XT60 positive/negative orientation | Correct polarity | TODO |
-| Supply rails against GND | No unintended short | TODO |
-| Soldered pads and adjacent tracks | No solder bridges | TODO |
-| FC power input and voltage regulator rating | Matches the verified PCB | TODO |
-| VTX supply | Within 3.7–5 V under load | TODO |
-| FC/Orange Pi UART | Correct pinout and logic levels | TODO |
-| Companion USB supply | Stable 5 V under the expected load | TODO |
-| Motor/prop clearance | No wire can contact rotating parts | TODO |
+## 03 // How electronic components talk to each other
 
-## 10 // What I can draw now, and what I still need to measure
+A board can be powered at 5 V while its data pins operate at 3.3 V. The first voltage provides energy to the electronics and the second describes the electrical signal expected by its logic inputs. The datasheet specifies the accepted input levels. Two devices also need a compatible reference for interpreting those levels.
 
-The logical diagram above fixes the architecture. The physical diagram will be a different drawing: **the actual Skystars pads, wire colours, connector pin 1 and power destinations**, revised after I confirm which H743 PCB arrived. I'll add it once those details are checked.
+Digital interfaces encode information through voltage levels and timing. Analogue interfaces represent information through a continuously varying electrical quantity. \
+The distinction matters when reading a wiring diagram because two wires that look identical can carry completely different kinds of signals.
 
-<!-- TODO IMAGE: final exact physical wiring diagram, sourced from the actual board photographs, not the unrelated schema_soc.png graphic. -->
+### 03.1 // UART
 
-The next article is the FreeCAD and assembly work, including the soldering. I'll use this chapter's tables to check the finished wiring and replace the estimates with measured voltages and current draws.
+We are arriving to interesting things here... 
+
+UART stands for Universal Asynchronous Receiver/Transmitter. A UART sends bits sequentially, normally using a transmit line (TX) and a receive line (RX). The receiver identifies the start of a character and samples bits using an agreed timing, because the link doesn't carry a separate clock. Both ends need compatible baud rate, data bits, parity and stop bits.
+
+```text
+Device A                  Device B
+   TX ---------------------- RX
+   RX ---------------------- TX
+  GND --------------------- GND
+```
+
+This is the usual full-duplex arrangement for two compatible logic-level UARTs. 
+
+### 03.2 // I²C and SPI
+
+I²C uses two shared lines: SDA for data and SCL for the clock. \
+Devices have addresses, so multiple sensors can share one bus. The lines normally use pull-up resistors and open-drain signalling, meaning devices pull the lines low and the resistors bring them high again. \
+The pull-up voltage therefore matters for electrical compatibility.
+
+SPI also uses a clock, but typically uses separate data lines and chip-select signals to identify the peripheral. \
+It is often used for faster communication with chips on the same board. \
+In Part 03, we saw this while examining the SPI connections of my FC's IMUs.
+
+For a more detailed introduction to circuit analysis of really good quality, [SparkFun's Ohm's law tutorial](https://learn.sparkfun.com/tutorials/voltage-current-resistance-and-ohms-law) and [series and parallel circuits](https://learn.sparkfun.com/tutorials/series-and-parallel-circuits).
+
+## 04 // Reading my wiring diagram
+
+Now we can go back to my component pile. I drew this schematic on draw.io to keep track of the different boards, their connections and the functions of the individual pads.
+It is a wiring diagram, meaning it represents the connections between modules rather than every transistor and resistor inside them.
+
+![My drone wiring diagram, including the ESC, flight controller and external modules](../../images/blog/drone_schema.png)
+
+The FC appears twice in this drawing because I've represented its top and bottom faces. \
+They are the same PCB seen from opposite sides, which is why the front/back arrows are reversed. 
+
+### 04.1 // Following the supply and the return paths
+
+At the top right of the diagram, the battery and XT60 form the main DC supply. \
+The two large conductors go to the ESC's positive and negative power pads. \
+Notice that the small RUSHFPV PFB Lite and its capacitor are drawn on a separate branch across these rails. 
+
+![pwr](../../images/blog/close_up_pwr.png)
+
+
+The main battery current has a direct path to the ESC and the filter branch handles disturbances on the supply. That's the parallel circuit from section 02.2 in a much more expensive form.
+
+My [RUSHFPV PFB Lite](https://rushfpv.net/products/pfb-lite) uses TVS diodes to suppress voltage transients. \
+The 35 V / 470 µF capacitor in my parts provides additional capacitance across the supply. \
+Its voltage rating is above the pack's 25.2 V full-charge voltage, although transient behaviour and the filter's actual ratings also matter. 
+
+The larger capacitor supplied with my stack is another part I have available.
+
+There are four groups of three motor pads on the ESC. The three lines per motor are switched phase connections, rather than three separate DC supply rails. 
+
+The two motors pictured are shorthand for the four motor channels, whose positions are indicated in the small sketch at the top left. 
+
+### 04.2 // The stack and its smaller connections
+
+The eight-pin harness on the left links the ESC and FC. The diagram shows power, ground, motor-control connections and the telemetry/current-sensing lines together in the same connector. These lines have different electrical purposes even though their wires are bundled together. 
+
+The small 5 V, 3.3 V and selectable 5/10 V markings on the FC belong to the power distribution side of the board. The `R` and `T` markings describe receive and transmit signals. Other pads such as `SDA`, `SCL`, `C1` and `VTX` have their own functions. The [Skystars board documentation](https://docs.ardupilot.org/copter/docs/common-skystarsH7.html) is still relevant even after the PCB identification problem I covered in Part 03.
+
+### 04.3 // Receiver, GNSS and compass
+
+On the right is my RP4TD. It has a supply pair and a UART pair, so the four wires represent two different circuits (powering the module and exchanging serial information). 
+
+![receiver](../../images/blog/close_up_receiver.png)
+
+The HGLRC M100-5883 at the bottom left has six wires. Two are for power, two belong to the GNSS UART and the other two belong to the compass's I²C bus. Although the GNSS and magnetometer sit on one module, they remain separate devices from the controller's perspective. The labels in the diagram correspond to UART4 and the external SDA/SCL interface.
+
+![gps](../../images/blog/close_up_gps.png)
+
+
+### 04.4 // Why the video circuit has more than one signal
+
+The yellow video line from my Caddx Ratel 2 enters the FC at the camera input marked `C1`. 
+
+![cam](../../images/blog/close_up_cam.png)
+
+The line leaving the FC at `VTX` carries the resulting analogue video toward the SpeedyBee transmitter. \
+
+The separate little joystick drawn above the camera is its camera-menu controller...
+
+this [video](https://youtu.be/IVQNwyLsHhA) show how to configure it.
+
+The VTX wired to the FC need some attention so it doesn't burn : 
+
+![vtx](../../images/blog/close_up_vtx.png)
+
+The `5/10V` marking on the FC's VTX supply is reallllllly important here !
+
+The board drawing shows the voltage-selection jumper, and the [TX800 manual](https://manuals.plus/m/b0ac5b5f17090dadab7f165bec256e25f8c322246e8de276347aae70379cc4fe) specifies a 3.7–5 V input. A 10 V supply would exceed that range, in my board I have a bridge to remove and move it on the position of the scema (the good one is on the red part of my schema).  
+
+### 04.5 // The Orange Pi
+
+The three lines drawn between the Orange Pi and the FC correspond to a UART connection and its ground reference. 
+The FC pads are labelled R2, T2 and G. The neighbouring 5 V pad is left unconnected in the drawing because i want to use a USB-c powerbank for power delivery. 
+
+![orange](../../images/blog/close_up_orange.png)
+
+The purpose of this interface is to exchange telemetry between the two systems as i repeat it accross the blog quite too much but it's the point of the project and i think it would serve people looking for it precisely... 
+
+## 05 // Learn to use a multimeter before a soldering iron
+
+For electronics work there are four functions I want to be comfortable with. You can practise the first three with a resistor, a piece of wire and a small low-voltage circuit. (this part is too complicated/badly explain)
+
+| Mode           | How the meter is connected                               | When to use it                                      |
+| ----------------| ----------------------------------------------------------| -----------------------------------------------------|
+| DC voltage (V) | Across two nodes, in parallel                            | Check a power supply or a voltage drop              |
+| Resistance (Ω) | Across the isolated, unpowered component                 | Measure a resistor or check a conductive path       |
+| Continuity     | Across two points of an unpowered circuit                | Find connected pads or unintended connections       |
+| DC current (A) | In series with the load, within the meter's fused rating | Measure the current of a suitable low-power circuit |
+
+For voltage, resistance and continuity, You need to put the black probe in `COM` and the red one in the voltage/resistance socket. Current measurement usually needs a separate socket; putting a meter in current mode directly across a battery can create a short. I won't use the multimeter's ordinary current input to measure the high-current flight battery.
+
+Touch the probes together in continuity mode first. You should hear a beep and see a low resistance. Separate them and the meter should indicate an open circuit (`OL` on many meters). A continuity beep is based on a resistance threshold, so it isn't a precision test of a solder joint. Also, a charging capacitor can produce a brief beep across a circuit that is otherwise healthy. On a practice PCB, identify pads that are intentionally connected before interpreting the measurement.
+
+Resistance and continuity checks are done with all power sources disconnected and any capacitors safely discharged. Before soldering a real board, I also want to be able to identify neighbouring pads, check the intended supply voltage and look for accidental connections.
+
+## 06 // Time to learn how to solder !
+
+Remember the parcel from La Caméra Embarquée that had apparently decided to take a whole month of holiday at Marignane in Part 02? I've finally received everything from my last order with a second shipping. I now have my two Diatone Mamba FPV soldering practice boards, a flux syringe, desoldering braid, tip cleaner etc... I've borrowed my team's soldering iron for too long i guess but they are cool so it's okay, and I also have my silicone mat, wires from earlier and some tin.
+
+![cam order](../../images/blog/cam_embarquee_order.png)
+
+I wanted to practise with something costing €2.90 before putting the iron anywhere near the FC. I used [this tutorial](https://youtu.be/GoPT69y98pY), [this one](https://youtu.be/jz67KgHzXVw) and [this one](https://youtu.be/nTarXDkjVgg) as references, along with [this build-video series](https://youtu.be/3lZ8EN_rviM) which was cool because we have the same frame. SparkFun also has an excellent [soldering guide](https://learn.sparkfun.com/tutorials/how-to-solder-through-hole-soldering) if you prefer written explanations.
+
+### 06.1 // Understand the tools before touching the board
+
+Solder is a metal alloy with a relatively low melting temperature. When it melts and wets the copper pad and conductor, it creates an electrical and mechanical connection as it solidifies. Wetting describes the way molten solder spreads and adheres to a surface. Oxide layers make that process harder, which is where flux comes in. Someone i wouldn't point here like to say flux is like lub, the more you put, the more fun you have... More seriously flux helps remove oxides and prevents further oxidation during heating.
+
+| Tool                                    | What I use it for                                          |
+| -----------------------------------------| ------------------------------------------------------------|
+| Temperature-controlled iron             | Transfer heat into the joint                               |
+| Solder wire                             | Provide the metal for the joint                            |
+| Flux syringe                            | Improve wetting, especially during rework                  |
+| Tip cleaner                             | Remove residue from the iron tip                           |
+| Desoldering braid (wick)                | Absorb molten solder through capillary action              |
+| Isopropyl alcohol                       | Clean compatible flux residue from a cool, unpowered board |
+| Multimeter                              | Check the electrical result                                |
+| Silicone mat, tweezers and wire cutters | Hold, prepare and inspect the work                         |
+
+The iron's set temperature is not the temperature of the joint. Tip size, contact area and the amount of copper connected to a pad affect heat transfer. \
+A small chisel tip is often more useful than a needle-shaped tip because it makes better contact. \
+
+The alloy matters too ! A typical leaded solder melts around 180°C, while common lead-free SAC alloys melt around 220°C.
+
+Typical starting setpoints for a small practice joint are around 320–350°C for leaded solder and 350–370°C for lead-free solder, adjusted to the alloy, tip and board. 
+
+If solder won't flow, check the tip, flux and contact area instead of immediately turning up the temperature.
+
+Some safety worth knowing !
+
+I'll work on an unpowered practice board with good lighting but I have no fume extraction so i'll do by apnee and i will open my windows and use my air extraction. If you have a fan might be a good idea to not inhale fumes... 
+
+Also note that Isopropyl alcohol is flammable, so it stays away from the hot iron and the board until the work has cooled. 
+If the solder contains lead, wash your hands after handling it and keep food away from the bench.
+
+### 06.2 // Exercise 1: tin a pad and a stranded wire
+
+<!-- TODO PHOTO: before + element -->
+
+Tinning means coating a surface with a small amount of solder before making the final joint. With stranded wire, molten solder flows between the strands by capillary action. The strands become held together, which makes the end easier to solder onto a small pad.
+
+1. Clean the iron tip and apply a thin film of fresh solder to it.
+2. Strip a short length of my 26 AWG wire, roughly matching the length of the practice pad. Keep the copper strands intact.
+3. Apply a little flux to the exposed copper, then heat the wire with the iron and feed solder into the heated strands.
+4. Stop once the exposed strands are wetted. Avoid letting solder travel far underneath the insulation, because that creates a rigid section prone to breaking when repeatedly bent.
+5. Put a small amount of flux on a practice pad. Heat the pad and feed solder into it until it is evenly coated.
+
+The result I'm looking for is a uniformly wetted wire end with no stray strands, no melted insulation and a pad covered by a thin, controlled layer of solder.
+
+<!-- TODO PHOTO: untinned wire, tinned wire and tinned pad side by side. -->
+
+### 06.3 // Exercise 2: join a wire to a pad
+
+<!-- TODO PHOTO: before + element -->
+
+
+Once the wire and pad are tinned, the idea is to melt their solder together. I want to start with the larger pads on the practice PCB, then move toward smaller ones.
+
+1. Place the tinned end flat against the tinned pad and hold it steady with tweezers.
+2. Apply a little fresh flux. Touch both surfaces with the iron so the solder reflows together.
+3. Add a small amount of solder only if necessary, then remove the iron while keeping the wire still.
+4. Let the joint solidify. Inspect it under good light and apply a gentle tug once it has cooled.
+5. Check continuity between the other end of the wire and a separate point on the same copper net. Check that the neighbouring isolated pads remain electrically separate.
+
+A good joint should wet both surfaces and have a smooth transition between the copper and solder, without loose strands or movement. Lead-free joints can look more matte than leaded ones, so shininess alone is a poor criterion. A joint where solder forms a ball around the wire without wetting the pad needs rework.
+
+<!-- TODO PHOTO: first wire-to-pad joints and multimeter result. -->
+
+### 06.4 // Exercise 3: splice two wires and insulate the joint
+
+<!-- TODO PHOTO: before + element -->
+
+
+For this exercise I use two scraps of wire and heat-shrink tubing. Before joining them, slide the tubing onto one of the wires and move it far enough away from the iron that it doesn't shrink prematurely. Strip and lightly tin both ends. Overlap the exposed ends, hold them still and heat them until the solder joins the two conductors. Let the splice cool, inspect it and check continuity. Then cover the entire exposed section with the tubing and shrink it with a suitable heat source.
+
+This is also an opportunity to see how a soldered wire becomes rigid near its joint. On actual hardware, insulation and strain relief are separate requirements: the heat-shrink covers exposed metal, while cable support prevents repeated mechanical stress at the solder joint.
+
+<!-- TODO PHOTO: wire splice before and after heat-shrink. -->
+
+### 06.5 // Exercise 4: create a solder bridge and remove it
+
+<!-- TODO PHOTO: before + element -->
+
+
+A solder bridge is an unintended connection between two pads. I want to create one deliberately on two independent pads of the unpowered practice PCB, so I know how to recognise and remove it later. Before starting, I'll check with the multimeter that the selected pads are actually isolated from each other.
+
+1. Tin both pads and intentionally connect them with excess solder.
+2. Use continuity mode to confirm that the bridge has created a connection.
+3. Add a little flux to the bridge and place a fresh section of desoldering braid over it.
+4. Put the iron tip on the braid, allowing heat to pass through it and melt the solder underneath. The copper braid absorbs the molten alloy.
+5. Lift the iron and braid together while the solder is still molten. If the braid sticks, reheat it instead of pulling against the pad. Cut off the used section before repeating.
+6. Let the PCB cool, inspect the gap and check that continuity between the independent pads is gone. Retin the pads lightly if they need it.
+
+<!-- TODO PHOTO: bridge before removal, the used braid and isolated pads after rework. -->
+
+### 06.6 // Exercise 5: desolder a wire without destroying the pad
+
+<!-- TODO PHOTO: before + element -->
+
+This time I take one of the joints from exercise 2 and remove its wire. Apply fresh flux, reheat the joint, lift the wire only when the solder is molten and remove excess solder with the braid. Allow the board to cool between attempts. Pads can detach from a PCB when overheated or pulled, and I would much rather discover that limit on the practice board than on my H743.
+
+Inspect the exposed pad for damage, then tin it again and attach a new wire. The exercise is successful if the pad remains attached and the replacement joint passes the same electrical and mechanical checks as before.
+
+### 06.7 // Exercise 6: small pads versus large pads
+
+<!-- TODO PHOTO: before + element -->
+
+For the last exercise I will work with both my wire sizes on the corresponding practice-pad sizes. Larger copper areas absorb heat faster, and thick wire also conducts heat away from the joint. I'll compare how the tip's contact area and the amount of solder affect wetting. If a joint takes too long to heat, stop and let it cool, then reconsider the tip and technique. For the smallest pads, I want to practise controlling the amount of solder and positioning the wire precisely.
+
+<!-- TODO PHOTO: comparison of my larger and smaller solder joints. -->
+
+### 06.8 // Check the results
+
+I'll keep the failed joints on the board, since they're probably more useful to photograph than the ones I eventually get right. They will be good example of what to not do !
+
+<!-- TODO PHOTO: both practice PCBs after the exercises, including mistakes and repaired joints. -->
+
+I still have to complete these exercises before soldering the actual electronics. I din't talk that much of my smoke/ShortSaver but it will be used for the final powered checks.  
+
+Next : Part 06 is where the soldering, physical assembly and staged bench checks of the real aircraft will take place (finally !!!).
