@@ -142,7 +142,6 @@ So the project slowly became more concrete and realistic; I wanted to build an F
 
 I wanted to creat this serie of articles to show you every layer well enough so you can design it, build it, break it, repair it, use it too.
 
-------------------
 
 ## 01 // The Red Team problem I want to solve
 
@@ -187,7 +186,6 @@ One scenario that originally motivated the project is this one below :
 
 During an engagement, fly close to a building remotely from the hotel, land the quad onto the roof of the target, shut down the power-hungry flight systems while keeping a low-power companion computer alive, and use that computer as a remotely administered wireless assessment computer.
 
-------------------
 
 ## 02 // capabilities of the red team drone
 
@@ -239,7 +237,6 @@ For now, the main requirements are simple:
 | Independent payload startup/shutdown  | Better energy management on the ground                                   | Medium      |
 | Autonomous mission planning           | Enable planning for operations                                           | Optional    |
 
-------------------
 
 ## 03 // State of the art 
 
@@ -330,7 +327,6 @@ Because drones are cool. \
 Putting Linux on things is cool too. \
 Antennas sticking out of a custom carbon-fiber frame and 3D printed TPU make everything 67% more cyberpunk.
 
-------------------
 
 ## 04 // More about physics ? Is the drone the right platform ? 
 
@@ -407,7 +403,6 @@ For this first version, I decided to build around a 7-inch "long-range" quadcopt
 
 The larger frame leaves room for the additional electronics; my priority is efficient cruising rather than acrobatics.
 
-------------------
 
 ## 06 // What does a warflying mission actually look like ?
 
@@ -488,7 +483,6 @@ At that point, the drone has effectively transported a small remotely administer
 
 The companion can then operate using whatever management path is available for the engagement. My current design assumes a remote redirector as part of that architecture, allowing the payload to exchange status, commands and collected results with infrastructure I control without tightly coupling the software to the operator's laptop.
 
-------------------
 
 ## 07 // ATT&CK and adversarial simulation 
 
@@ -526,7 +520,6 @@ The objective of adversarial simulation is ultimately to exercise defenses in a 
 
 I really think that a drone gives us one more weird place from which that chain can begin.
 
-------------------
 
 ## 08 // Addressing the elephant flying in the room
 
@@ -605,7 +598,11 @@ The 2.4 GHz and 5 GHz Wi-Fi bands are available under general authorization, but
 
 Different countries have their own registration, spectrum, import, battery-transport rules and guidelines, so you should inform yourself before starting anything.
 
-------------------
+---
+
+All of that is good to know, but an attacker wouldn't give a shit about the rules, and rules are made to be broken.
+
+Rules only limit those who agree to be bound by them and those who get caught breaking them. So we'll see what we can do and whether there's enough of a grey area for us to work within, I guess...
 
 ## 09 // What's next ?
 
@@ -621,7 +618,7 @@ As for the rest of this series, here's what I have planned.
   Configuring the flight controller and installing ArduPilot...
 - Part 04 : The Second Brain \
   Configuring the Orange Pi (flashing Linux on it, configuring UART...), its wireless interfaces, antennas and its hardware integration as a companion computer.
-- Part 05 : Power, Wiring and Soldering. \
+- Part 05 : Power, Wiring and Soldering Theory. \
   Learning the necessary electronics, designing the power distribution, connecting the different systems and making sure everything survives its first power-up.
 - Part 06 : Building the Aircraft. \
   Designing and printing custom mounts, assembling the quadcopter screw by screw, integrating the payload and documenting the physical build.
@@ -630,7 +627,7 @@ As for the rest of this series, here's what I have planned.
 - Part 08 : Did the Flying Computer Actually Work ? \
   Looking back at the results, failures, costs and compromises to figure out whether the whole thing was worth the effort.
 
-Of course, this roadmap may evolve as I discover new problems, change my mind about certain components or realize that something I thought would take an afternoon actually requires three weeks and another order.
+Of course, this roadmap may evolve as I discover new problems, change my mind about certain things or realize that something I thought would take an afternoon actually requires three weeks and another order (lol...).
 
 That's also part of why I'm documenting everything.
 
