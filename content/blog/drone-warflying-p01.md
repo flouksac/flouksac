@@ -144,7 +144,8 @@ It saves space and makes the internal wiring tidier.
 
 The current rating is one of the first specifications to check. An ESC marked **60 A** typically refers to a rated current for each motor channel under the manufacturer's stated conditions, rather than 60 A for the whole drone. 
 
-There's one more mini board in my component pile worth introducing here. Power-filter boards and capacitors can help reduce some voltage spikes and electrical noise produced by fast-changing motor currents. The power-distribution and design will get its own article ;).
+![esc](../../images/blog/esc.png)
+
 
 ## 08 // Flight Controller
 
@@ -163,8 +164,6 @@ The FC also carries an **IMU** (Inertial Measurement Unit), generally combining 
 | **OSD**                    | Places flight information on the FPV video feed, when supported by the hardware and video system                 |
 | **Blackbox / flight logs** | Records information used to diagnose flight behaviour; exact storage and log features vary by firmware and board |
 | **5 V / 9 V rails, BECs**  | Regulated electrical supplies for the FC and                                                                     |
-
-A UART is especially important for my project. It has a transmit line (**TX**) and a receive line (**RX**). Devices exchange serial data by connecting the relevant TX and RX lines and sharing a compatible signal reference. The Orange Pi and flight controller will use this link to exchange **MAVLink** messages, including position, flight state and battery telemetry.
 
 There are several popular firmware choices. **Betaflight** dominates a lot of racing and freestyle builds. **INAV** adds navigation features familiar to FPV pilots. **ArduPilot** provides an extensive set of flight modes, navigation functions, mission tools, logs and interfaces for companion computers. I selected ArduPilot because this drone needs GNSS-based flight capabilities and direct communication with the Orange Pi. A system designed around a Linux payload benefits from those interfaces.
 
@@ -215,6 +214,9 @@ There are two broad families worth distinguishing. **Analogue FPV** often has in
 Antennas matter here just as much as they did in the previous article's discussion of Wi-Fi. FPV systems may use linear or circular polarisation. Circularly polarised antennas are commonly labelled **RHCP** or **LHCP**, and transmitter and receiver antennas should have matching polarisation for a normal link. The antenna connector also has to match the VTX hardware.
 
 The video transmitter needs power and somewhere to lose heat. Some units become very hot on the bench without airflow other have metal Heatsink. 
+
+![fpv](../../images/blog/fpv.png)
+
 
 
 ## 12 // Battery
