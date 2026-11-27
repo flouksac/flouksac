@@ -210,18 +210,18 @@ The motors have a 2807 stator, 1300KV winding and 19 × 19 mm mounting pattern, 
 Here are their full specs from my product notes:
 
 | EMAX ECO II 2807 1300KV | Value from my product notes |
-| --- | --- |
-| KV | 1300 KV |
-| Mass | About 48 g per motor |
-| Dimensions | Ø 33.55 × 39.3 mm |
-| Inter-phase resistance | 65 mΩ |
-| Test voltage | 24 V |
-| Listed peak current | 49.23 A |
-| Listed maximum power | 1,147.1 W |
-| Mounting | 19 × 19 mm, M3 |
-| Propeller shaft | 5 mm |
-| Cable | 260 mm, 18 AWG |
-| Motor configuration | 12N14P |
+| -------------------------| -----------------------------|
+| KV                      | 1300 KV                     |
+| Mass                    | About 48 g per motor        |
+| Dimensions              | Ø 33.55 × 39.3 mm           |
+| Inter-phase resistance  | 65 mΩ                       |
+| Test voltage            | 24 V                        |
+| Listed peak current     | 49.23 A                     |
+| Listed maximum power    | 1,147.1 W                   |
+| Mounting                | 19 × 19 mm, M3              |
+| Propeller shaft         | 5 mm                        |
+| Cable                   | 260 mm, 18 AWG              |
+| Motor configuration     | 12N14P                      |
 
 The EMAX specifications contain the manufacturer test data, including the propeller used.
 
@@ -280,15 +280,15 @@ Then I needed a VTX to send that image to the goggles. The SpeedyBee TX800 was o
 
 The VTX's main specifications are:
 
-| SpeedyBee TX800 | Value |
-| --- | --- |
-| Video frequency | 5.8 GHz analogue, 48 channels |
-| RF output settings | Pit / 25 / 200 / 400 / 800 mW |
-| VTX control | IRC Tramp |
-| Input power | 3.7–5 V |
-| Camera power output | 5 V, up to 250 mA |
-| Antenna connector | MMCX |
-| Weight | 5.6 g without antenna |
+| SpeedyBee TX800     | Value                         |
+| ---------------------| -------------------------------|
+| Video frequency     | 5.8 GHz analogue, 48 channels |
+| RF output settings  | Pit / 25 / 200 / 400 / 800 mW |
+| VTX control         | IRC Tramp                     |
+| Input power         | 3.7–5 V                       |
+| Camera power output | 5 V, up to 250 mA             |
+| Antenna connector   | MMCX                          |
+| Weight              | 5.6 g without antenna         |
 
 It's compact, and the MMCX connector suited the antenna I wanted. Its input voltage also means I need a proper regulated supply for the VTX rather than connecting it directly to the 6S battery.
 
@@ -318,7 +318,7 @@ These were the specifications that interested me:
 | Configuration            | 6S1P                         | 6S1P                                           |
 | Capacity                 | 4,500 mAh                    | 5,000 mAh                                      |
 | Nominal energy           | About 97 Wh                  | **108 Wh**                                     |
-| Listed maximum discharge | Not confirmed in my notes    | **45 A**                                       |
+| Listed maximum discharge | **45 A**   | **45 A**                                       |
 | Format                   | 21700 cells, compact cube    | Long pack triangle, about **150 × 50 × 50 mm** |
 | Listed mass              | Around 450 g                 | About **500 g**                                |
 | Price from my records    | 45.95€ + 8.95€ shipping      | €134.90€                                       |
@@ -401,99 +401,101 @@ I'm lucky to get along well with my colleagues, too. One of them helped me with 
 
 After all these orders, here's the bill I can actually reconstruct. Prices are from my notes and screenshots, mostly in euros. I've kept the supplier next to each entry, because the same components showed up in more than one shopping cart.
 
-| Subsystem                                         | Selected reference                            | Qty                  | Price from my records                                 | Where                                                |
-| ---------------------------------------------------| -----------------------------------------------| ---------------------:| ------------------------------------------------------:| ------------------------------------------------------|
-| Frame                                             | TBS Source One V5.1 DC 7-inch                 | 1                    | 31.72€                                                | n-Factory                                            |
-| Motors                                            | EMAX ECO II 2807 1300KV                       | 4                    | 88.54€ (set of 4)                                     | n-Factory                                            |
-| Propellers                                        | HQProp 7 × 4.5 bi-blade                       | 4                    | 5.95€ (set of 4)                                      | n-Factory                                            |
-| Backup propellers                                 | 7-inch tri-blade set                          | 0                    | 0€ — not ordered                                      | —                                                    |
-| FC + ESC                                          | Skystars H743 / H7HD2 + AM60 AM32             | 1 stack              | 90.75€                                                | n-Factory                                            |
-| GNSS + compass                                    | HGLRC M100-5883                               | 1                    | 18.05€                                                | n-Factory                                            |
-| RC receiver                                       | RadioMaster RP4TD FCC                         | 1                    | 16.99€                                                | AliExpress                                           |
-| Radio transmitter                                 | RadioMaster Pocket ELRS                       | 1                    | 80.62€                                                | n-Factory                                            |
-| FPV camera                                        | Caddx Ratel 2                                 | 1                    | 38.22€                                                | n-Factory                                            |
-| VTX                                               | SpeedyBee TX800                               | 1                    | 32.79€                                                | AliExpress                                           |
-| Video antenna                                     | TrueRC Singularity RHCP MMCX 90°              | 1                    | 22.13€                                                | n-Factory                                            |
-| Main battery                                      | Kaëlion Li-ion 6S1P 5000 mAh                  | 1                    | 134.90€                                               | La Caméra Embarquée                                  |
-| Companion computer                                | Orange Pi Zero 2W, 1 GB                       | 1                    | 56.24€                                                | Amazon                                               |
-| Power filter                                      | RUSHFPV PFB Lite                              | 1                    | 4.09€                                                 | AliExpress                                           |
-| Companion powerbank                               | Existing 10,000 mAh powerbank                 | 1                    | 0€ new spend                                          | Already owned                                        |
-| Goggles                                           | HGLRC VR001 FPV                               | 1                    | 129.00€                                               | La Caméra Embarquée                                  |
-| Charger                                           | ISDT 608AC                                    | 1                    | 69.99€                                                | Amazon                                               |
-| microSD                                           | SanDisk 64 GB (for Orange Pi)                     | 1                    | 19.00€                                                | Amazon                                               |
-| Battery straps                                    | n-Factory Kevlar Rubber V2 300 × 20 mm        | 2 (one pair)         | 4.29€ / pair                                          | n-Factory                                            |
-| Radio batteries + sticks                          | 18650 cells + extensions                      | 1 set                | $14.98 ($11.99 + $2.99)                               | RadioMaster                                          |
-| Printed TPU parts                                 | Custom FreeCAD prints                         | 12 If i'm correct      | 0€ thanks to my mate             | Printed by my colleague                               |
-| Smoke stopper                                     | Vifly ShortSaver 2                            | 1                    | 12.90€                                                | La Caméra Embarquée                                  |
-| Soldering practice boards                         | Diatone Mamba                                 | 2                    | 5.80€ (2 × 2.90€)                                     | La Caméra Embarquée                                  |
-| Soldering tip cleaner                             | LemonFPV                                      | 1                    | 3.60€                                                 | La Caméra Embarquée                                  |
-| Desoldering braid                                 | Sequre                                        | 1                    | 4.90€                                                 | La Caméra Embarquée                                  |
-| Soldering flux syringe                            | TBS                                           | 1                    | 5.90€                                                 | La Caméra Embarquée                                  |
-| Isopropyl alcohol cleaner                         | Würth IPA                                     | 1                    | 9.90€                                                 | La Caméra Embarquée                                  |
-| Propeller wrench                                  | Gemfan                                        | 1                    | 7.90€                                                 | La Caméra Embarquée                                  |
-| Steel screw assortment                            | M2/M2.5/M3                                    | 1 kit                | 20.44€                                                | Amazon                                               |
-| Nylon nut assortment                              | M2/M2.5/M3/M4/M5                              | 1 kit                | 8.59€                                                 | Amazon                                               |
-| 18 AWG silicone wire                              | we don't care                            | 1 kit                | 7.55€                                                 | Amazon                                               |
-| 26 AWG signal wire                                | we don't care                            | 1 kit                | 8.39€                                                 | Amazon                                               |
-| Silicone soldering mat                            | 55 × 35 cm                                    | 1                    | 13.00€                                                | Amazon                                               |
-| Electrical tape / heat-shrink / misc.             | we don't care                         | 3 items              | 15.00€                                                | Bricorama                                            |
-| Loctite 271 (wrong strength)                      | Loctite                                | 1                    | 4.00€                                                 | Amazon                                               |
-| Euro-priced items subtotal  |                                               |                      | ~1000€                                               |  |
-| Shipping and taxes                   |  |             | ~ 104€ in total   | Various orders                                       |
+| Subsystem                             | Selected reference                     | Qty               | Price from my records   | Where                   |
+| ---------------------------------------| ----------------------------------------| ------------------:| ------------------------:| -------------------------|
+| Frame                                 | TBS Source One V5.1 DC 7-inch          | 1                 | 31.72€                  | n-Factory               |
+| Motors                                | EMAX ECO II 2807 1300KV                | 4                 | 88.54€ (set of 4)       | n-Factory               |
+| Propellers                            | HQProp 7 × 4.5 bi-blade                | 4                 | 5.95€ (set of 4)        | n-Factory               |
+| Backup propellers                     | 7-inch tri-blade set                   | 0                 | 0€ (not ordered oupsi)        | —                       |
+| FC + ESC                              | Skystars H743 / H7HD2 + AM60 AM32      | 1 stack           | 90.75€                  | n-Factory               |
+| GNSS + compass                        | HGLRC M100-5883                        | 1                 | 18.05€                  | n-Factory               |
+| RC receiver                           | RadioMaster RP4TD FCC                  | 1                 | 16.99€                  | AliExpress              |
+| Radio transmitter                     | RadioMaster Pocket ELRS                | 1                 | 80.62€                  | n-Factory               |
+| FPV camera                            | Caddx Ratel 2                          | 1                 | 38.22€                  | n-Factory               |
+| VTX                                   | SpeedyBee TX800                        | 1                 | 32.79€                  | AliExpress              |
+| Video antenna                         | TrueRC Singularity RHCP MMCX 90°       | 1                 | 22.13€                  | n-Factory               |
+| Main battery                          | Kaëlion Li-ion 6S1P 5000 mAh           | 1                 | 134.90€                 | La Caméra Embarquée     |
+| Companion computer                    | Orange Pi Zero 2W, 1 GB                | 1                 | 56.24€                  | Amazon                  |
+| Power filter                          | RUSHFPV PFB Lite                       | 1                 | 4.09€                   | AliExpress              |
+| Companion powerbank                   | Existing 10,000 mAh powerbank          | 1                 | 0€ new spend            | Already owned           |
+| Goggles                               | HGLRC VR001 FPV                        | 1                 | 129.00€                 | La Caméra Embarquée     |
+| Charger                               | ISDT 608AC                             | 1                 | 69.99€                  | Amazon                  |
+| microSD                               | SanDisk 64 GB (for Orange Pi)          | 1                 | 19.00€                  | Amazon                  |
+| Battery straps                        | n-Factory Kevlar Rubber V2 300 × 20 mm | 2 (one pair)      | 4.29€ / pair            | n-Factory               |
+| Radio batteries + sticks              | 18650 cells + extensions               | 1 set             | $14.98 ($11.99 + $2.99) | RadioMaster             |
+| Printed TPU parts                     | Custom FreeCAD prints                  | 12 If i'm correct | 0€ thanks to my mate    | Printed by my colleague |
+| Smoke stopper                         | Vifly ShortSaver 2                     | 1                 | 12.90€                  | La Caméra Embarquée     |
+| Soldering practice boards             | Diatone Mamba                          | 2                 | 5.80€ (2 × 2.90€)       | La Caméra Embarquée     |
+| Soldering tip cleaner                 | LemonFPV                               | 1                 | 3.60€                   | La Caméra Embarquée     |
+| Desoldering braid                     | Sequre                                 | 1                 | 4.90€                   | La Caméra Embarquée     |
+| Soldering flux syringe                | TBS                                    | 1                 | 5.90€                   | La Caméra Embarquée     |
+| Isopropyl alcohol cleaner             | Würth IPA                              | 1                 | 9.90€                   | La Caméra Embarquée     |
+| Propeller wrench                      | Gemfan                                 | 1                 | 7.90€                   | La Caméra Embarquée     |
+| Steel screw assortment                | M2/M2.5/M3                             | 1 kit             | 20.44€                  | Amazon                  |
+| Nylon nut assortment                  | M2/M2.5/M3/M4/M5                       | 1 kit             | 8.59€                   | Amazon                  |
+| 18 AWG silicone wire                  | we don't care                          | 1 kit             | 7.55€                   | Amazon                  |
+| 26 AWG signal wire                    | we don't care                          | 1 kit             | 8.39€                   | Amazon                  |
+| Silicone soldering mat                | 55 × 35 cm                             | 1                 | 13.00€                  | Amazon                  |
+| Electrical tape / heat-shrink / misc. | we don't care                          | 3 items           | 15.00€                  | Bricorama               |
+| Loctite 271 (wrong strength)          | Loctite                                | 1                 | 4.00€                   | Amazon                  |
+| Euro-priced items subtotal            |                                        |                   | ~1000€                  |                         |
+| Shipping and taxes                    |                                        |                   | ~ 104€ in total         | Various orders          |
 
 **The BOM totals is around 1 100€** (including the small parts and excluding the tri-blades I did not buy).
 
 For the mass side, my **current flight-ready estimate is 1,305.12 g before the 15% allowance**, or **1,535.44 g including it**, with the Orange Pi and companion powerbank. The optional RF modules is out of that total too.
+
 ## 14 // Design review
 
 Here's my mass budget with the references I actually ordered. Product masses are published values, while the TPU, wiring and powerbank are still allowances until I weigh the complete build.
 
-| Component | Selected or planned reference | Quantity | Weight | Comparison 7-inch build (g) |
-| ---------------------- | ------------------------------- | ---------- | ---------------------- | ------------------------------------------------------- |
-| Frame | TBS Source One V5.1 DC 7-inch | 1 | 143.5 g | 207.16 g |
-| Motors | EMAX ECO II 2807 1300KV | 4 | 192 g (4 × 48 g) | 195.52 g |
-| Propellers | HQProp 7 × 4.5 bi-blade | 4 | 26.4 g (4 × 6.6 g) | 31.08 g |
-| Backup propellers | HQProp 7 × 3.5 × 3 tri-blade | 4 | 35.2 g (4 × 8.8 g) | 31.08 g* |
-| ESC | Skystars AM60 AM32 4-in-1 | 1 | 14.6 g | 14.63 g |
-| FC | Skystars H7HD2 Dual Gyro | 1 | 10.1 g | 8.25 g |
-| GNSS with compass | HGLRC M100-5883 | 1 | 7.73 g | 7.95 g |
-| RC receiver | RadioMaster RP4TD | 1 | 1.4 g | 1 g |
-| RC antennas | 2 × supplied 65 mm RP4TD T-antennas | 2 | 3.52 g | 3.52 g (same supplied antenna pair; no ten-item average) |
-| VTX | SpeedyBee TX800 | 1 | 5.6 g | 6.04 g |
-| FPV Camera | Caddx Ratel 2 | 1 | 5.9 g | 7.95 g |
-| Video antenna | TrueRC Singularity RHCP 90 mm | 1 | 1.87 g | 8.00 g |
-| Main battery | Kaëlion 6S 5000 mAh Li-ion | 1 | 500 g | 451.04 g |
-| Companion computer | Orange Pi Zero 2W, 1 GB | 1 | 12.5 g | 17.40 g |
-| TPU parts | My own FreeCAD models: feet, GNSS mast, antenna and payload mounts | — | Not yet weighed | ≈ 80 g (allowance) |
-| Wi-Fi pentesting hardware | Optional payload | 0-1 | — | ≈ 50 g |
-| Bluetooth pentesting hardware | Optional payload | 0-1 | — | ≈ 2 g |
-| SDR / HackRF-type board | Optional payload | 0-1 | — | ≈ 100 g |
-| Companion battery | My existing 10,000 mAh phone powerbank | 1 | Not yet weighed | ≈ 220 g (allowance) |
-| Power filter | RUSH FPV PFB-lite | 1 | 2 g | ≈ 2 g |
-| Wiring | UART and power cables | — | Not yet weighed | ≈ 35 g (allowance) |
-| Screws / nuts / standoffs | M2, M2.5, M3… | — | Not yet weighed | ≈ 25 g (allowance) |
-| Tape / straps / zip ties | Battery straps and fasteners | — | Not yet weighed | ≈ 18 g (allowance) |
-| **TOTAL WEIGHT (before margin)** | Flight-ready, with companion and powerbank; without optional RF modules or spare props | — | **≈ 1,305.12 g** | **≈ 1,339.54 g** |
-| **With 15% final-mass allowance** | Base mass ÷ 0.85 | — | **≈ 1,535.44 g** | **≈ 1,575.93 g** |
+| Component                         | Selected or planned reference                                                          | Quantity | Weight             | Comparison 7-inch build (g)                              |
+| -----------------------------------| ----------------------------------------------------------------------------------------| ----------| --------------------| ----------------------------------------------------------|
+| Frame                             | TBS Source One V5.1 DC 7-inch                                                          | 1        | 143.5 g            | 207.16 g                                                 |
+| Motors                            | EMAX ECO II 2807 1300KV                                                                | 4        | 192 g (4 × 48 g)   | 195.52 g                                                 |
+| Propellers                        | HQProp 7 × 4.5 bi-blade                                                                | 4        | 26.4 g (4 × 6.6 g) | 31.08 g                                                  |
+| Backup propellers                 | HQProp 7 × 3.5 × 3 tri-blade                                                           | 4        | 35.2 g (4 × 8.8 g) | 31.08 g*                                                 |
+| ESC                               | Skystars AM60 AM32 4-in-1                                                              | 1        | 14.6 g             | 14.63 g                                                  |
+| FC                                | Skystars H7HD2 Dual Gyro                                                               | 1        | 10.1 g             | 8.25 g                                                   |
+| GNSS with compass                 | HGLRC M100-5883                                                                        | 1        | 7.73 g             | 7.95 g                                                   |
+| RC receiver                       | RadioMaster RP4TD                                                                      | 1        | 1.4 g              | 1 g                                                      |
+| RC antennas                       | 2 × supplied 65 mm RP4TD T-antennas                                                    | 2        | 3.52 g             | 3.52 g (same supplied antenna pair; no ten-item average) |
+| VTX                               | SpeedyBee TX800                                                                        | 1        | 5.6 g              | 6.04 g                                                   |
+| FPV Camera                        | Caddx Ratel 2                                                                          | 1        | 5.9 g              | 7.95 g                                                   |
+| Video antenna                     | TrueRC Singularity RHCP 90 mm                                                          | 1        | 1.87 g             | 8.00 g                                                   |
+| Main battery                      | Kaëlion 6S 5000 mAh Li-ion                                                             | 1        | 500 g              | 451.04 g                                                 |
+| Companion computer                | Orange Pi Zero 2W, 1 GB                                                                | 1        | 12.5 g             | 17.40 g                                                  |
+| TPU parts                         | My own FreeCAD models: feet, GNSS mast, antenna and payload mounts                     | —        | Not yet weighed    | ≈ 80 g (allowance)                                       |
+| Wi-Fi pentesting hardware         | Optional payload                                                                       | 0-1      | —                  | ≈ 50 g                                                   |
+| Bluetooth pentesting hardware     | Optional payload                                                                       | 0-1      | —                  | ≈ 2 g                                                    |
+| SDR / HackRF-type board           | Optional payload                                                                       | 0-1      | —                  | ≈ 100 g                                                  |
+| Companion battery                 | My existing 10,000 mAh phone powerbank                                                 | 1        | Not yet weighed    | ≈ 220 g (allowance)                                      |
+| Power filter                      | RUSH FPV PFB-lite                                                                      | 1        | 2 g                | ≈ 2 g                                                    |
+| Wiring                            | UART and power cables                                                                  | —        | Not yet weighed    | ≈ 35 g (allowance)                                       |
+| Screws / nuts / standoffs         | M2, M2.5, M3…                                                                          | —        | Not yet weighed    | ≈ 25 g (allowance)                                       |
+| Tape / straps / zip ties          | Battery straps and fasteners                                                           | —        | Not yet weighed    | ≈ 18 g (allowance)                                       |
+| **TOTAL WEIGHT (before margin)**  | Flight-ready, with companion and powerbank; without optional RF modules or spare props | —        | **≈ 1,305.12 g**   | **≈ 1,339.54 g**                                         |
+| **With 15% final-mass allowance** | Base mass ÷ 0.85                                                                       | —        | **≈ 1,535.44 g**   | **≈ 1,575.93 g**                                         | |
+
 The comparison averages use ten references per hardware category where available. The values marked ≈ for custom parts, power and fasteners are allowances for this build rather than averages from ten commercial products.
 
 Here is my current electrical budget, using the components I actually selected. The current figures marked ≈ are planning estimates, not measurements of my assembled drone. The propulsion load and the peak draw of the USB hardware are still to be measured.
 
-| Component | Power source / voltage | Idle current (A) | Typical current (A) | Peak current (A) | Power (W) / energy (Wh) |
-| --- | --- | ---: | ---: | ---: | --- |
-| **Kaëlion 6S 5000 mAh battery** | 21.6 V nominal | — | ≈ 13.9 A at 300 W **total aircraft power** | **45 A pack discharge rating** | **108 Wh nominal; 86.4 Wh budgeted** |
-| **4 × EMAX ECO II 2807 + Skystars AM60 ESC** | Main 6S battery | Motors stopped: 0 A | To measure | To measure | Main part of the 200–400 W whole-aircraft scenarios |
-| Skystars H7HD2 FC | Regulated 5 V avionics supply | ≈ 0.10 | ≈ 0.20 | ≈ 0.30 | ≈ 1.0 W |
-| HGLRC M100-5883 GNSS + compass | Regulated 5 V | ≈ 0.04 | ≈ 0.06 | ≈ 0.10 | ≈ 0.3 W |
-| RadioMaster RP4TD | Regulated 5 V | ≈ 0.07 | ≈ 0.10 | ≈ 0.20 | ≈ 0.5 W |
-| Caddx Ratel 2 | Regulated 5 V | ≈ 0.15 | ≈ 0.15 | ≈ 0.20 | ≈ 0.75 W |
-| SpeedyBee TX800 | Regulated 3.7–5 V | ≈ 0.25 | ≈ 0.50 | ≈ 0.75 | ≈ 1.25-3.75 W, depending on output setting |
-| RUSHFPV PFB Lite | Main 6S supply rails | — | — | — | Passive filter; no regulated 5 V output |
-| Orange Pi Zero 2W, 1 GB | **Separate 5 V USB powerbank** | ≈ 0.24 | ≈ 0.44 | To measure | ≈ 1.2-2.2 W board-only reference* |
-| External Wi-Fi / USB payload | Powerbank, 5 V USB | 0 if disconnected | ≈ 0.40 budget | To measure | ≈ 2 W allowance; more for heavier RF loads |
-| **Companion powerbank 10.100QC** | Internal cells → 5 V USB | — | ≈ 0.8-1.6 A for a 4-8 W workload | Output rating to check | **38.5 Wh internal; 32.5 Wh assumed USB output; 26 Wh budgeted** |
-| **Flight system total** | **6S battery** | — | ≈ 13.9 A at 300 W | 45 A battery rating | **300 W -> ≈ 17.3 min** |
-| **Companion system total** | **Independent 5 V powerbank** | — | ≈ 0.8-1.2 A for a 4-6 W workload | To measure | **4-6 W -> ≈ 4 h 20 min to 6 h 30 min** |
+| Component                                    | Power source / voltage         | Idle current (A)    | Typical current (A)                        | Peak current (A)               | Power (W) / energy (Wh)                                          |
+| ----------------------------------------------| --------------------------------| --------------------:| -------------------------------------------:| -------------------------------:| ------------------------------------------------------------------|
+| **Kaëlion 6S 5000 mAh battery**              | 21.6 V nominal                 | —                   | ≈ 13.9 A at 300 W **total aircraft power** | **45 A pack discharge rating** | **108 Wh nominal; 86.4 Wh budgeted**                             |
+| **4 × EMAX ECO II 2807 + Skystars AM60 ESC** | Main 6S battery                | Motors stopped: 0 A | To measure                                 | To measure                     | Main part of the 200–400 W whole-aircraft scenarios              |
+| Skystars H7HD2 FC                            | Regulated 5 V avionics supply  | ≈ 0.10              | ≈ 0.20                                     | ≈ 0.30                         | ≈ 1.0 W                                                          |
+| HGLRC M100-5883 GNSS + compass               | Regulated 5 V                  | ≈ 0.04              | ≈ 0.06                                     | ≈ 0.10                         | ≈ 0.3 W                                                          |
+| RadioMaster RP4TD                            | Regulated 5 V                  | ≈ 0.07              | ≈ 0.10                                     | ≈ 0.20                         | ≈ 0.5 W                                                          |
+| Caddx Ratel 2                                | Regulated 5 V                  | ≈ 0.15              | ≈ 0.15                                     | ≈ 0.20                         | ≈ 0.75 W                                                         |
+| SpeedyBee TX800                              | Regulated 3.7–5 V              | ≈ 0.25              | ≈ 0.50                                     | ≈ 0.75                         | ≈ 1.25-3.75 W, depending on output setting                       |
+| RUSHFPV PFB Lite                             | Main 6S supply rails           | —                   | —                                          | —                              | Passive filter; no regulated 5 V output                          |
+| Orange Pi Zero 2W, 1 GB                      | **Separate 5 V USB powerbank** | ≈ 0.24              | ≈ 0.44                                     | To measure                     | ≈ 1.2-2.2 W board-only reference*                                |
+| External Wi-Fi / USB payload                 | Powerbank, 5 V USB             | 0 if disconnected   | ≈ 0.40 budget                              | To measure                     | ≈ 2 W allowance; more for heavier RF loads                       |
+| **Companion powerbank 10.100QC**             | Internal cells → 5 V USB       | —                   | ≈ 0.8-1.6 A for a 4-8 W workload           | Output rating to check         | **38.5 Wh internal; 32.5 Wh assumed USB output; 26 Wh budgeted** |
+| **Flight system total**                      | **6S battery**                 | —                   | ≈ 13.9 A at 300 W                          | 45 A battery rating            | **300 W -> ≈ 17.3 min**                                          |
+| **Companion system total**                   | **Independent 5 V powerbank**  | —                   | ≈ 0.8-1.2 A for a 4-6 W workload           | To measure                     | **4-6 W -> ≈ 4 h 20 min to 6 h 30 min**                          |
 
 Something I didn't really understood when choosing my battery is that its 45 A discharge limit applies to the entire drone, while the ESC's 60 A rating applies to each motor channel individually.
 
