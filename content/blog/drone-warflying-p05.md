@@ -198,7 +198,7 @@ The FC appears twice in this drawing because I've represented its top and bottom
 
 They are the same PCB seen from opposite sides, which is why the front/back arrows are reversed.
 
-### 04.1 // Following the supply and the return paths
+### 04.1 // Following the supply
 
 At the top right of the diagram, the battery and XT60 form the main DC supply. \
 The two large conductors go to the ESC's positive and negative power pads. 
@@ -224,6 +224,8 @@ The two motors pictured are shorthand for the four motor channels, whose positio
 
 The eight-pin harness on the left links the ESC and FC. The diagram shows power, ground, motor-control connections and the telemetry/current-sensing lines together in the same connector. These lines have different electrical purposes even though their wires are bundled together.
 
+![gps](../../images/blog/close_up_stack.png)
+
 The small 5 V, 3.3 V and selectable 5/10 V markings on the FC belong to the power distribution side of the board. The `R` and `T` markings describe receive and transmit signals. Other pads such as `SDA`, `SCL`, `C1` and `VTX` have their own functions. The [Skystars board documentation](https://docs.ardupilot.org/copter/docs/common-skystarsH7.html) is still relevant even after the PCB identification problem I covered in Part 03.
 
 ### 04.3 // Receiver, GNSS and compass
@@ -236,7 +238,7 @@ The HGLRC M100-5883 at the bottom left has six wires. Two are for power, two bel
 
 ![gps](../../images/blog/close_up_gps.png)
 
-### 04.4 // Why the video circuit has more than one signal
+### 04.4 // The video circuit 
 
 The yellow video line from my Caddx Ratel 2 enters the FC at the camera input marked `C1`.
 
@@ -266,7 +268,7 @@ The FC pads are labelled R2, T2 and G. The neighbouring 5 V pad is left unconnec
 
 The purpose of this interface is to exchange telemetry between the two systems. I've repeated this across the blog a bit too much, but it's the point of the project, and I think it will be useful to people looking for this specifically...
 
-## 05 // Learn to use a multimeter before a soldering iron
+## 05 // Learn how to use a multimeter before a soldering iron
 
 Before I start soldering, I want to be able to answer a few simple questions with my multimeter: is there voltage here? Is this wire connected properly? Have I accidentally connected two pads together? How much current is a component drawing?
 
@@ -312,11 +314,11 @@ The difference with continuity mode is that you now get a resistance value inste
 Current is the one measurement where I have to connect the multimeter differently. Remember the 5 V supply and 100 Ω resistor from section 02.1? The expected current through the resistor is 50 mA. To measure it, the meter must become part of the loop, so the current passes through it.
 
 ```text
-Voltage measurement (parallel)     Current measurement (series)
-
-+5V ----+----[100 Ω]----+---- GND    +5V ----( A )----[100 Ω]---- GND
-        |              |
-        +-----( V )----+
+Voltage measurement (parallel)     |  Current measurement (series)
+                                   |
++5V ----+----[100 Ω]----+---- GND  |  +5V ----( A )----[100 Ω]---- GND
+        |               |          |
+        +-----( V )-----+          |
 ```
 
 Never put the probes directly across a battery or power supply while the meter is in current mode: the meter presents a very low resistance in this mode and can create a short circuit. 
