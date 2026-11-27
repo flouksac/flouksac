@@ -192,7 +192,7 @@ Now we can go back to my component pile. I drew this schematic in draw.io to kee
 
 It is a wiring diagram, meaning it represents the connections between modules rather than every transistor and resistor inside them.
 
-![My drone wiring diagram, including the ESC, flight controller and external modules](../../images/blog/drone_schema.png)
+![My drone wiring diagram, including the ESC, flight controller and external modules](../../images/drone_schema.png)
 
 The FC appears twice in this drawing because I've represented its top and bottom faces. \
 
