@@ -90,7 +90,7 @@ Before flashing, create a headless profile with your Wi-Fi SSID, password, count
 
 Save the profile.
 
-![armbian_profile2](../../images/blog/armbian_profile2.png)
+![armbian_profile2](../../images/blog/armbian_setup2.png)
 
 Then you can flash the image.
 
@@ -354,7 +354,7 @@ Now that we have a blank orange pi booting linux i would like to harden a bit as
 
 I generate a ssh key and add it on the orange pi with theses two commands : 
 
-```
+```bash
 ssh-keygen -t ed25519 \
   -f ~/.ssh/id_ed25519_orangepi \
   -C "orangepi-admin"
@@ -366,18 +366,18 @@ ssh-copy-id \
 
 I still can access to the orange pi with ssh but with its key now 
 
-```
+```bash
 ssh -i ~/.ssh/id_ed25519_orangepi \
   -o IdentitiesOnly=yes \
   -o PreferredAuthentications=publickey \
   flouksac@192.168.1.154
 ```
 
-![nmap](../../images/blog/nmap.png)
+![ssh](../../images/blog/ssh.png)
  
 I then add a sshd override config file as below : 
 
-```
+```bash
 sudo install -d -m 755 /etc/ssh/sshd_config.d
 sudo nano /etc/ssh/sshd_config.d/00-hardening.conf
 
