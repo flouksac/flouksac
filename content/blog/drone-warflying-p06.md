@@ -20,160 +20,429 @@ How I designed the TPU feet, GNSS and antenna mounts, and the inverted Orange Pi
 
 ## 00 // Fourteen versions of a few bits of plastic
 
-I'd never done much serious CAD or 3D printing. In theory, drawing a foot or an antenna holder sounds like a small job. I ended up with **fourteen versions** of the TPU parts in FreeCAD. Every iteration solved one problem and revealed another: a screw head colliding with a support, a cable route that looked fine in one view but exited through the frame, a curved surface that was horrible to print, or a part that was technically attached but looked like someone had melted it onto the drone.
+I'd never done much serious CAD or 3D printing. In theory, drawing a foot or an antenna holder sounds like a small job. I ended up with **fourteen versions** of the TPU parts hell in FreeCAD. Every iteration solved one problem and revealed another... 
 
 I started with the feet, then the GNSS mast and the radio supports. The Orange Pi tray had to fit to the millimetre. Getting the antenna supports to merge smoothly with the frame was probably the most irritating part of the modelling. I wanted parts that could be printed reliably, survive ordinary handling and come back off the drone when I needed to repair something.
 
-Seeing the assembly gradually take shape was still fucking satisfying. The final FreeCAD geometry deserves its own set of screenshots, with the earlier versions side by side so you can see why I changed them.
+Seeing the assembly gradually take shape was still fucking satisfying. Here is a showcase of my 3D design as it deserves its own set of screenshots, with the earlier versions side by side so you can see why I changed them.
 
-<!-- TODO IMAGE: FreeCAD R01 → R07 → R14 comparison showing the feet, GNSS mast, RP4TD cradle, antenna bridge and Orange Pi tray. -->
-<!-- TODO IMAGE: annotated CAD exploded view with actual screw axes, access to the rear microSD slot, downward-facing USB and propeller clearance. -->
-<!-- TODO: export STL links and record TPU material, nozzle, layer height, walls, infill, print orientation, support strategy, slicer and printed mass. -->
+At first i had to extrude the 7" arms as the 3D model of the frame came with 5" arms
+
+the model came like that :
+
+![5arm](../../images/init_3D_with_5_arm.webp)
+
+after adding 8mm of material on the extrusion of the 7 inch arms
+
+![7arm](../../images/arms_3D.webp)
+
+then i add some custom motor i made but they where ugly and not exact, at this point it was the start of the drone
+
+![3dinit](../../images/3D_init.webp)
+
+i then modelize the first tpu which is a rp4td holder but it hadn't good dimension on the holls
+
+![rp4td](../../images/rp4td_support_init_3D.webp)
+
+Then as long as my 3D file was growing and becoming a ugly mess in the file tree
+
+i approach an intermediaire version but the antenna holder was still fragile and i wantes it more strong
+
+![interm](../../images/3D_interm.webp)
+
+And then, i got it ! i got my first final version i could print ! it isn't perfect but it's still good enought and totaly usable !
+
+![final](../../images/final_3D.webp)
+
+![final2](../../images/final_3D_below.webp)
+
+It took me soooooo long, between the time i started the project and when i finished my design it tooks weeks as i'm not proficient and got a lot of corrupted file with freecad...
+
+shootout to this piece that gave me nightmares
+
+![antenna](../../images/nightmare.png)
+
+Hopefully i've found many of my componets on diverse 3D website (my rp4td, my camera, my vtx, and much more)
+
+I've put the 3D files on github here : https://github.com/flouksac/tpu_drone_7
+
+I can't put the freecad file on github as it's too fat but i'll find a way with a proton drive or wathever...
+
+Once the 3D was done i ask my colleague to print it, happily he agree and he already as a TPU filament which he never use so it was a good test for both of us, i know he has a bamboolab but i'm not sure which model, it tooks 2 or 3 iteration to have everything looking correct
+
+![printing](../../images/printing.png)
+
+I remove the latest supports and it looks like that !
+
+![tpu](../../images/blog/tpu.jpg)
+
+You can see how well they are fitting !
+
+![tpu](../../images/blog/tpu_fit.png)
+
+Thanks again to him !
 
 ## 01 // Tools, components and fasteners
 
-I used a borrowed soldering iron, my multimeter, a precision screwdriver kit and an expanding pile of small hardware. The main assembly uses **M2, M2.5 and M3** screws, nylon locknuts, washers, 22 mm spacers, the Source One carbon plates and the custom TPU prints.
+To build my drone i had already some tools (screwdriver/multimeter/borrowed soldering iron) and all the stuff i receive too.
+
+From the 3D design process i wanted everything to be build on the same screw kit using only M2, M2.5 and M3 + some nylon nuts of the same diameters. I also use the Source One scew too and my custom TPU prints.
+
+Here are the tools i'll be using to build the drone :
+
+The iron soldering kit + flux, braid, tin...
+
+![iron](../../images/blog/iron.png)
+
+My old precision screwdriver kit i got when i was around 12 years old when i was following ifixit videos for repairing phones of my parents
+
+![screwdriver](../../images/blog/screwdrivers.png)
+
+The 8mm gemfan nuts socket ratchet wrench for proppeler nuts : 
+
+![wrench](../../images/blog/wrench.png)
+
+A cutting pliers for remove silicon of the wires and cuts things : 
+
+![cut](../../images/blog/cut.png)
+
+And my multimeter i barely never touch because i rarely had the occasion to that someone gave me many years ago
+
+![multimeter](../../images/blog/multimeter.png)
+
+For the fasteners here are the two kits : 
+
+my screws and washer i use (i didn't touch metal nuts given with because i prefer nylon one as their are insulated and i guess they will handlle vibration better) :
+
+![screw](../../images/blog/screw.png)
+
+my nylon nuts :
 
 ![Some of the M-series fasteners from my orders](../../images/blog/ecrou.webp)
 
-The fastener counts below came from my dry-fit notes. There are a few places where I wrote down two alternative screw lengths, so I'll confirm each one before presenting the final list as an exact shopping recipe. One non-negotiable check is the motor screw length: a screw that reaches the stator windings can kill a motor.
+I also prepare every piece ia have available (it was before receiving my last order)
 
-## 02 // Assemble the lower frame
+![preparation](../../images/blog/preparation.jpg)
 
-Starting pieces: **four arms**, the **two lower chassis plates**, the central arm-retaining piece and the relevant standoffs.
+## 02 // Assembly
 
-My notes specify **four M3 × 30 mm outer/central screws** and **four M3 × 12 mm inner/central screws** for the eight main attachment points. Their final lengths depend on the exact plate stack-up.
+Here's my recipe for assembling the Source One with my custom TPU parts. I've split it into fifteen steps, with the parts and screws you need at the beginning of each one. I'm starting with a mechanical dry fit, with the batteries disconnected and the propellers off. Some of these parts will come off again when I get to the soldering.
 
-<!-- TODO IMAGE: bottom plate and arm stack, screws labelled before tightening; second photo after all eight are installed. -->
+### 02.1 // Assemble the lower frame
 
-## 03 // Motors and TPU feet
+**What you need:**
 
-The four **EMAX ECO II 2807** motors go on with the printed feet. I initially wrote **16 × M3 × 14 mm** screws as the candidate; the hardware I actually had included **M3 × 16 mm**, **16 nylon M3 nuts** and **32 M3 washers, 0.5 mm thick**. I'll record the exact number of screws used after checking the threaded depth on every motor.
+- 4 × 7 inch carbon arms of the source one frame
+- 2 × lower chassis carbon plates
+- 1 × central arm-retaining X piece
+- 4 × M3 × 30 mm screws (outer/central positions) (theses one come with the stack)
+- 4 × M3 × 12 mm screws (inner/central positions)
 
-If a screw is too long, I need to change the screw or verify the washer/spacer arrangement rather than assume stacking washers will always prevent winding damage. All four motors must be checked individually.
+**Assembly:**
 
-<!-- TODO IMAGE: close-up showing motor mount, TPU foot, screw stack and thread clearance. -->
+1. Lay out the lower plates, arms and central retaining piece.
+    ![assemble_1](../../images/blog/assemble_1.jpg)
+2. Position the four arms between the corresponding plates, respecting the front and rear of the plates in contact with stack (the one with silver inserts).
+3. Align the eight main attachment holes.
+    ![assemble_2](../../images/blog/assemble_2.jpg)
+4. Insert the four longer and four shorter screws in their positions, checking the lengths against the actual thickness of the assembled plates.
+5. Tighten the assembly evenly once everything is aligned.
 
-## 04 // Front spacers and the Orange Pi upper support
+Should looks like this in front and below : 
 
-From the lower frame with motors installed, I add the **four M3 × 22 mm spacers** at the front and bring the upper Orange Pi TPU support into place. My dry-fit list also includes **four M3 × 30 mm** and **four M3 × 10 mm** screws at this stage; I need to match each length to the correct hole in the finished CAD file.
+![assemble_3](../../images/blog/assemble_3.jpg)
+![assemble_4](../../images/blog/assemble_4.jpg)
 
-<!-- TODO IMAGE: front spacer placement and Orange Pi TPU support before closing the upper frame. -->
+### 02.2 // Mount the motors and TPU feet
 
-## 05 // Prepare the Orange Pi tray
+**What you need:**
 
-The tray uses **four M3 × 12 mm screws** in my notes, along with **four M2.5 nylon nuts** captured in the TPU. The thread-size mismatch needs checking: an M3 screw does not fit an M2.5 nut. I will use the actual FreeCAD holes and a physical fit test to document the correct combination.
+- 4 × EMAX ECO II 2807 motors
+- 4 × printed TPU feet
+- 16 × M3 screws (14 mm initially planned; I have 16 mm screws available so i used sandwich of washers and nut)
+- 16 × M3 nylon nuts
+- 32 × M3 washers, 0.5 mm thick
 
-The nuts are inserted into the printed recesses before the tray becomes inaccessible. This is also the time to check that the microSD slot can be reached from the rear and that the ports still point downward as planned.
+![assemble_5](../../images/blog/assemble_5.jpg)
 
-<!-- TODO IMAGE: underside of the TPU tray showing captive nuts, Orange Pi mounting holes and rear SD access. -->
+**Assembly:**
 
-## 06 // Rear spacers and tray position
+1. Prepaperes the screw with nuts and washer if they are too long (warning ! screw should never touch the copper of motors!!!)
+    ![assemble_6](../../images/blog/assemble_6.png)
+2. Install the fasteners and washers.
+3. Check every motor individually.
 
-Next come another **four M3 × 22 mm spacers**, the prepared tray and the upper fixing screws (the draft list says **four M3 × 12 mm**). The TPU sits between the screw heads and the standoffs.
+![assemble_7](../../images/blog/assemble_7.jpg)
 
-The tray is a deliberately tight fit. I don't want to find out after wiring everything that a USB plug has nowhere to go.
 
-<!-- TODO IMAGE: side view proving Orange Pi clearance under the frame, with a connector temporarily inserted. -->
+### 02.3 // Install the front standoff
 
-## 07 // Reserve the VTX and receiver mounting screws
+**What you need:**
 
-For the VTX/receiver sandwich, I planned **four M3 screws of at least 24 mm**, **four M3 washers** and **four M3 nylon nuts**. These screws pass through the upper Orange Pi/frame arrangement and become attachment points for the radio hardware above. The final length needs checking against the TPU support and the actual standoff stack-up.
+- 4 × M3 × 30 mm spacers
+- 4 × M3 × 10 mm screws
+- the frame previously build
 
-<!-- TODO IMAGE: four long screws installed before the VTX and RP4TD mounts obscure access. -->
+![assemble_8](../../images/blog/assemble_8.jpg)
 
-## 08 // Mount the Orange Pi
+Takes only the longuest standoff for now (the one the left of the picture and do not use the right one yet)
 
-The Orange Pi fastens to its printed tray with **four M2.5 × 16 mm screws** and **eight M2.5 nuts** according to the current assembly list. I'll check which nuts are captive and which form the final retention before publishing the exact procedure.
+**Assembly:**
 
-The board hangs upside down underneath the chassis, with enough clearance for the planned USB setup and an accessible rear SD card. That orientation is the result of far too much FreeCAD time.
+1. Position the four spacers at the front of the lower frame (where there is gap for the carbon plate holding camera).
+2. Attach the support and spacers with screws.
 
-<!-- TODO IMAGE: mounted Orange Pi, photographed from the rear and below to prove SD/USB access. -->
+It should look like this 
 
-## 09 // Fit the camera before closing the front
+![assemble_9](../../images/blog/assemble_9.jpg)
 
-This was the step I nearly forgot while writing the order down. The **Caddx Ratel 2** uses its two side plates and camera screws/washers. I attach the carbon side plates symmetrically to the camera, route its cable and position the assembly in the front cage before closing anything that would block access.
+### 02.4 // Prepare the Orange Pi Upper TPU support 
 
-<!-- TODO IMAGE: camera cage from the side, with cable direction and intended tilt. -->
+**What you need :**
 
-## 10 // Raise the VTX off the frame
+- The upper Orange Pi TPU support
+- 4 × M3 × 12 mm screws
+- 4 × M2.5 nylon nuts
 
-The **SpeedyBee TX800** comes with its harness. I planned to slide **four M3 nuts** down the long mounting screws so the VTX is raised above the plate, leaving space for the antenna connection. The **TrueRC antenna** should be connected before the geometry makes the connector impossible to reach.
+![assemble_10](../../images/blog/assemble_10.jpg)
 
-<!-- TODO IMAGE: VTX height, MMCX connector and clearance under the next radio mount. -->
+**Assembly:**
 
-## 11 // Add the flight stack
+1. Insert the captive nuts into the TPU holes while they are accessible.
+3. Insert the screw like that : 
 
-The **Skystars FC + ESC** stack sits on its mounting hardware with the supplied harness already connected for the dry fit. My list has **four M3 nylon nuts** for final retention, but I'll check the soft-mount arrangement against the actual FC and ESC boards. I need access to USB and the UART pads for the wiring stage.
+![assemble_11](../../images/blog/assemble_11.jpg)
 
-<!-- TODO IMAGE: annotated top view of the stack before the RP4TD support is installed. -->
 
-## 12 // The RP4TD above the VTX
+### 02.5 // Install the rear spacers and Orange pi TPU support
 
-The **RadioMaster RP4TD** goes into its printed TPU cradle, above the VTX, with **eight M3 nuts** listed in the assembly notes. The arrangement is a sandwich around the long screws. The RF antennas have their own route and keep-out space, so neither coax can rub against a sharp carbon edge or enter the propeller arcs.
+**What you need:**
+- 4 × M3 × 30 mm screws
+- The tray prepared in the previous step
+- 4 × M3 × 12 mm screws (they are the same nuts as previous sorry for the difference in screenshot)
 
-I may add a small dot of adhesive to the radio support after the electrical work, but only once I'm sure it can still be serviced.
+![assemble_12](../../images/blog/assemble_12.jpg)
 
-<!-- TODO IMAGE: RP4TD support with the two antenna feeds shown separately from VTX cabling. -->
+**Assembly:**
 
-## 13 // Position the RUSHFPV board
+1. Position the four rear screw into the orange pi upper tpu as previous if they have fall.
+2. Align the prepared tray with its mounting points.
+3. Insert the screws with the TPU between the screw heads and standoffs by sandwitching the frame.
 
-The **RUSHFPV PFB Lite** has its capacitor, a transparent protective sleeve and red/black leads in my parts list. Its final placement is at the front of the stack, behind the camera. It was still effectively floating in my dry-fit notes, so its mechanical restraint and actual electrical connections remain to be finalised.
+Be sure that in the previous part (02.4) you have well put nuts inside the tpu because 2 of theses 4 nuts are not accessible anymore and they will be used for fixing the below orange tpu.
 
-<!-- TODO IMAGE: RUSHFPV filter position and the path to the supply rails. -->
+![assemble_13](../../images/blog/assemble_13.jpg)
 
-## 14 // Upper carbon plate
 
-The upper plate can be placed over the frame; my current list uses **two M3 × 10 mm screws** on the rear-middle spacers at this stage. I'm leaving some fasteners accessible until the wiring route is settled.
+### 02.6 // Prepare the VTX and receiver mounting points
 
-<!-- TODO IMAGE: upper plate fitted with the two temporary/final screws highlighted. -->
+**What you need:**
 
-## 15 // GNSS mast
+- 4 × long M3 screws (at must 24 mm because mines came from the stack but they fill too long of a mm, so if you have 22mm it's even better)
+- 4 × M3 washers
+- 4 × M3 nylon nuts
 
-The GNSS mast uses the TPU mast and its retainer, **two M2 × 12 mm screws**, **two M2 nuts** and **four M3 × 12 mm frame screws** according to my notes. I need to pass the **HGLRC M100-5883 cable through the mast first**, then slide the printed part into place. Doing it in the opposite order is unnecessarily painful.
+![assemble_14](../../images/blog/assemble_14.jpg)
 
-The GNSS/compass should end up away from the main power cables and the VTX, subject to the interference check later.
+**Assembly:**
 
-<!-- TODO IMAGE: close-up of GNSS cable passing through the mast *before* closing the retainer. -->
+1. Identify the four mounting points shared by the upper Orange Pi/frame arrangement and the future VTX/receiver support.
+2. Insert the long screws and fit their washers, then the tpu, then the frame and nuts.
 
-## 16 // The antenna bridge, at last
+![assemble_15](../../images/blog/assemble_15.jpg)
 
-My antenna bridge comprises **three TPU pieces** (the bridge and two retainers), **four M2 × 8 mm screws**, **four M2 washers**, **four M2 nuts**, **six M3 washers** and **two M3 × 12 mm screws** in the current list.
 
-It's a fiddly fit. The radio antennas get clamped into their supports and the video antenna slides through its own opening. I had to add washers because the frame was pulling slightly out of shape around the VTX/receiver mounting screws. Those screws probably deserved a few millimetres less length or a better spacer stack in the CAD design.
+### 02.7 // Mount the Orange Pi
 
-<!-- TODO IMAGE: two orthogonal views of the antenna bridge showing the RF coax, video antenna bend radius and propeller clearance. -->
+**What you need:**
 
-## 17 // Disassemble just enough to solder
+- 1 × Orange Pi Zero 2W
+- The TPU below plates
+- 4 × M2.5 × 16 mm screws
+- 8 × M2.5 nuts (replace the washer of the photo by nuts my bad)
 
-Once the mechanical dry fit is convincing, a few components have to come off again to expose the pads and make room for the soldering iron. The important outstanding jobs in my notes are the RUSHFPV board's proper support, the actual payload mounts, motor-wire insulation, heat-shrink, the battery lead, the battery strap route and cleaning the soldered joints with isopropyl alcohol where appropriate.
+![assemble_16](../../images/blog/assemble_16.jpg)
 
-I also noted a possibly wrong VTX bridge on the FC that I need to inspect and correct **only after confirming the exact board schematic**. I'm not going to desolder a board link on the strength of an unlabeled photograph.
+**Assembly:**
 
-![Insulation tape and wire-wrap supplies](../../images/blog/scotch.webp)
+1. Position the orange pi inside the box with the holes it's easy
+2. Insert the screw inside the holes 
+3. Tight the nuts on the screw to sandwitch the orange pi, in this photo their are only one nuts but i use two on each screw finally (replace the washer by nuts)
 
-<!-- TODO IMAGE: annotated photo of the actual solder joints with wire labels. No shots of a soldering stage I have not completed yet. -->
+![assemble_17](../../images/blog/assemble_17.jpg)
 
-## 18 // Power and radio checks before propellers
+4. Put the orange pi on it's upper tpu with the screw entering the m2.5 nuts of the upper tpu from 02.4
 
-The wiring plan from Part 05 becomes a validation list here: supply polarity, 5 V rails, VTX power, FC/ESC connection, GNSS, RP4TD, MAVLink to the Orange Pi, USB enumeration, motor mapping and temperatures.
+![assemble_18](../../images/blog/assemble_18.jpg)
 
-| Subsystem | Test | Result |
-|---|---|---|
-| Main 6S power path | Continuity, polarity, smoke stopper | TODO |
-| FC + ESC | Correct voltages, board communication | TODO |
-| GNSS / compass | Recognised, mast cable routing and interference | TODO |
-| RP4TD | EU-LBT firmware, ELRS link and UART mapping | TODO |
-| FPV camera + TX800 | Video, regulated supply, VTX antenna connected | TODO |
-| Orange Pi | Headless boot, USB peripherals and MAVLink | TODO |
-| Motors | Correct output assignment and direction, **no propellers fitted** | TODO |
+Note that the sd card slot is accesible if needed !
 
-The propellers stay off during these electrical tests. Battery, radio, compass and ArduPilot failsafe configuration all need to be documented before the first flight.
+### 02.8 // Fit the camera before closing the front
 
-## 19 // CoG, real mass and the final photos
+**What you need:**
 
-I'll measure the centre of gravity with the battery, Orange Pi powerbank and the hardware actually fitted. The current spreadsheet predicts **1,305.12 g before the allowance**, **1,535.44 g including 15% reserved final mass**, but none of that replaces weighing the assembled drone.
+- 1 × Caddx Ratel 2
+- 2 × carbon camera side plates
+- The camera screws and washers
+- The camera cable
 
-The final article should have the photographed build from **top, bottom, front, rear and sides**, close-ups of the stack, GPS and antennas, and a FreeCAD exploded view matching the real fasteners. I also want to compare the printed CAD mass with the actual TPU pieces and see where my fourteen revisions ended up.
+**Assembly:**
 
-<!-- TODO IMAGE: complete aircraft views, a kitchen-scale reading and a final annotated FreeCAD-to-reality comparison. -->
+1. Attach the two side plates symmetrically to the camera with its screws and washers.
+    ![assemble_19](../../images/blog/assemble_19.jpg)
+2. Position the camera assembly in the front cage while the front is still open.
+4. Check that the camera can be tilted but hold well in it's position.
+
+    ![assemble_20](../../images/blog/assemble_20.jpg)
+
+
+### 02.9 // Mount the VTX above the frame
+
+**What you need:**
+
+- 1 × SpeedyBee TX800 and its harness
+- 1 × TrueRC video antenna
+- 8 × M3 nuts
+- use the long mounting screws of the back installed in step 02.6
+
+
+**Assembly:**
+
+1. Put the antenna  on the vtx antenna connector
+    ![assemble_21](../../images/blog/assemble_21.jpg)
+2. Fit the four nuts onto the long screws to form a raised mounting position.
+3. Position the VTX on its mounting points without letting the PCB contact bare conductive hardware.
+    ![assemble_22](../../images/blog/assemble_22.jpg)
+4. Add the nuts on top of it
+    ![assemble_23](../../images/blog/assemble_23.jpg)
+
+
+### 02.10 // Add the flight stack
+
+**What you need:**
+
+- 1 × Skystars FC + ESC stack
+- 4 × M3 nylon nuts
+
+![assemble_24](../../images/blog/assemble_24.jpg)
+
+**Assembly:**
+
+1. Position the ESC first on the long screws
+    ![assemble_25](../../images/blog/assemble_25.jpg)
+2. Position the FC on the corresponding stack mounting points.
+3. Fit the nylon nuts without crushing too much the soft mounts.
+    ![assemble_26](../../images/blog/assemble_26.jpg)
+
+
+### 02.11 // Fit the RP4TD above the VTX
+
+**What you need:**
+
+- 1 × RadioMaster RP4TD
+- 1 × printed TPU receiver cradle + the tpu retainer
+- The two receiver antennas connected to the receiver
+- 4 × M3 nuts
+
+![assemble_27](../../images/blog/assemble_27.jpg)
+
+**Assembly:**
+
+1. Fit the cradle above the VTX using the long mounting screws.
+2. Fit the nuts to sandwich it, it's not that easy so i used a tweezers
+3. Put the receiver in its cradle and close it with the tpu retainer (do not glue it yet as it still need to be soldered)
+
+![assemble_28](../../images/blog/assemble_28.jpg)
+
+
+### 02.12 // Position the RUSHFPV board
+
+**What you need:**
+
+- 1 × RUSHFPV PFB Lite
+- Its capacitor
+- The transparent protective sleeve (will be used later after soldering)
+- Red and black leads (will be used later after soldering)
+
+![assemble_29](../../images/blog/assemble_29.jpg)
+
+**Assembly:**
+
+1. Test-fit the filter board at the front of the stack, behind the camera.
+2. Leave the electrical connections and final restraint for the soldering stage the filter was still effectively floating during my dry fit but well use tapes to block it
+
+![assemble_30](../../images/blog/assemble_30.jpg)
+
+
+### 02.13 // Fit the upper carbon plate
+
+**What you need:**
+
+- 1 × upper carbon plate
+- 2 × M3 × 10 mm screws
+
+![assemble_31](../../images/blog/assemble_30.jpg)
+
+**Assembly:**
+
+1. Place the upper plate over the frame and align it with the spacers.
+2. Fit the two screws at the rear-middle spacers for this dry-fit stage.
+
+
+### 02.14 // Assemble the GNSS mast
+
+**What you need:**
+
+- 1 × HGLRC M100-5883 and its cable
+- The printed TPU mast and retainer
+- 2 × M2 × 12 mm screws
+- 2 × M2 nuts
+- 2 × M2 washers
+- 4 × M3 × 12 mm frame screws
+- 4 × M3 washers
+
+![assemble_32](../../images/blog/assemble_32.jpg)
+
+**Assembly:**
+
+1. Pass the GNSS cable through the mast before closing the assembly.
+    ![assemble_33](../../images/blog/assemble_33.jpg)
+2. Position the GNSS module in its printed support.
+3. Return the printed part and fit the retainer using the two M2 screws and nuts.
+    ![assemble_34](../../images/blog/assemble_34.jpg)
+4. Attach the mast to its frame mounting points with the four M3 screws and washer.
+    ![assemble_35](../../images/blog/assemble_35.jpg)
+
+### 02.15 // Install the antenna bridge, at last
+
+**What you need:**
+
+- 3 × printed TPU pieces (the bridge and two retainers)
+- 4 × M2 × 8 mm screws
+- 4 × M2 washers
+- 4 × M2 nuts
+- 6 × M3 washers
+- 2 × M3 × 12 mm screws
+
+![assemble_36](../../images/blog/assemble_36.jpg)
+
+**Assembly:**
+
+1. Position the antenna bridge on the frame and check the alignment of the two attachment points.
+2. Place the two radio antennas in their respective supports and fit the retainers using the M2 hardware.
+3. Slide the video antenna through its own opening without forcing to much, but i had to bend it a little.
+4. Fit the M3 screws and the washers.
+5. Check that the frame remains straight, the antenna cables are not pinched and nothing can enter the propeller arcs.
+
+It's a fiddly fit. I had to add washers because the frame was pulling slightly out of shape around the VTX/receiver mounting screws. Those screws probably deserved a few millimetres less length as said before.
+
+![assemble_37](../../images/blog/assemble_37.jpg)
+
+### 02.16 // GG you got it !
+
+You've done your first build ! final fit without soldering looks like that :
+
+![assemble_38](../../images/blog/assemble_38.jpg)
+
+Now that you are confortable with building it feel free to use it again after reassemble/reparation or wathever
+

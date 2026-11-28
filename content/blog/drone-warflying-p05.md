@@ -329,9 +329,9 @@ Remember the parcel from La Caméra Embarquée that had apparently decided to ta
 
 ![cam order](../../images/blog/cam_embarquee_order.png)
 
-I wanted to practise with something costing €2.90 before putting the iron anywhere near the FC. I used [this tutorial](https://youtu.be/GoPT69y98pY), [this one](https://youtu.be/jz67KgHzXVw) and [this one](https://youtu.be/nTarXDkjVgg) as references, along with [this build-video series](https://youtu.be/3lZ8EN_rviM) which was cool because we have the same frame. SparkFun also has an excellent [soldering guide](https://learn.sparkfun.com/tutorials/how-to-solder-through-hole-soldering) if you prefer written explanations.
+I wanted to practise with something costing 2.90€ before putting the iron anywhere near the FC. I used [this tutorial](https://youtu.be/GoPT69y98pY), [this one](https://youtu.be/jz67KgHzXVw) and [this one](https://youtu.be/nTarXDkjVgg) as references, along with [this build-video series](https://youtu.be/3lZ8EN_rviM) which was cool because we have the same frame. SparkFun also has an excellent [soldering guide](https://learn.sparkfun.com/tutorials/how-to-solder-through-hole-soldering) if you prefer written explanations.
 
-### 06.1 // Understand the tools before touching the board
+### 06.1 // Understand the tools (well) before touching the board
 
 Solder is a metal alloy with a relatively low melting temperature. When it melts and wets the copper pad and conductor, it creates an electrical and mechanical connection as it solidifies. Wetting describes the way molten solder spreads and adheres to a surface. Oxide layers make that process harder, which is where flux comes in. Someone I won't name here likes to say that flux is like lube: the more you use, the more fun you have... More seriously, flux helps remove oxides and prevents further oxidation during heating.
 
@@ -367,7 +367,8 @@ If the solder contains lead, wash your hands after handling it and keep food awa
 
 <!-- TODO PHOTO: before + element -->
 
-Tinning means coating a surface with a small amount of solder before making the final joint. With stranded wire, molten solder flows between the strands by capillary action. The strands become held together, which makes the end easier to solder onto a small pad.
+Tinning means coating a surface with a small amount of solder before making the final joint. \
+With stranded wire, molten solder flows between the strands by capillary action. The strands become held together, which makes the end easier to solder onto a small pad.
 
 1. Clean the iron tip and apply a thin film of fresh solder to it.
 2. Strip a short length of my 26 AWG wire, roughly matching the length of the practice pad. Keep the copper strands intact.
@@ -409,7 +410,7 @@ This is also an opportunity to see how a soldered wire becomes rigid near its jo
 
 <!-- TODO PHOTO: before + element -->
 
-A solder bridge is an unintended connection between two pads. I want to create one deliberately on two independent pads of the unpowered practice PCB, so I know how to recognise and remove it later. Before starting, I'll check with the multimeter that the selected pads are actually isolated from each other.
+A solder bridge is an (sometimes unintended) connection between two pads. I want to create one deliberately on two independent pads of the unpowered practice PCB, so I know how to recognise and remove it later. Before starting, I'll check with the multimeter that the selected pads are actually isolated from each other.
 
 1. Tin both pads and intentionally connect them with excess solder.
 2. Use continuity mode to confirm that the bridge has created a connection.
@@ -436,7 +437,7 @@ For the last exercise I will work with both my wire sizes on the corresponding p
 
 <!-- TODO PHOTO: comparison of my larger and smaller solder joints. -->
 
-### 06.8 // Check the results
+### 06.8 // Check the results !
 
 I'll keep the failed joints on the board, since they're probably more useful to photograph than the ones I eventually get right. They will be good examples of what not to do !
 
