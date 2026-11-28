@@ -1,7 +1,7 @@
 ---
 title: "RFC 1149 : Duh, Does The Pigeon Get an Upgrade ?! - part 06"
 date: 2026-11-22
-draft: true
+draft: false
 deck: "Fourteen FreeCAD revisions, a pile of TPU and the mechanical assembly that finally gives the components somewhere to live."
 image: "images/thumbs/pigeon-goes-brrr.png"
 tags: ["fpv", "warflying", "crafting", "wifi"]
