@@ -365,24 +365,30 @@ If the solder contains lead, wash your hands after handling it and keep food awa
 
 ### 06.2 // Exercise 1: tin a pad and a stranded wire
 
-<!-- TODO PHOTO: before + element -->
+Time's for soldering practice now : 
+
+![solder preparation](../../images/blog/soldering_prep.png)
 
 Tinning means coating a surface with a small amount of solder before making the final joint. \
 With stranded wire, molten solder flows between the strands by capillary action. The strands become held together, which makes the end easier to solder onto a small pad.
 
 1. Clean the iron tip and apply a thin film of fresh solder to it.
-2. Strip a short length of my 26 AWG wire, roughly matching the length of the practice pad. Keep the copper strands intact.
+2. Strip a short length of my 18 AWG wire, roughly matching the length of the practice pad. Keep the copper strands intact.
 3. Apply a little flux to the exposed copper, then heat the wire with the iron and feed solder into the heated strands.
 4. Stop once the exposed strands are wetted. Avoid letting solder travel far underneath the insulation, because that creates a rigid section prone to breaking when repeatedly bent.
 5. Put a small amount of flux on a practice pad. Heat the pad and feed solder into it until it is evenly coated.
 
 The result I'm looking for is a uniformly wetted wire end with no stray strands, no melted insulation and a pad covered by a thin, controlled layer of solder.
 
-<!-- TODO PHOTO: untinned wire, tinned wire and tinned pad side by side. -->
+This is the easy part i guess, at the beggining my soldering iron wasn't hot enough i guess, but then it goes smooth... 
+I warmed the pad a little more and it become nicer and nicer... 
+
+![solder tip](../../images/blog/tip.jpg)
+
+The second one was quite messy but that's why a wanted to practice !
+
 
 ### 06.3 // Exercise 2: join a wire to a pad
-
-<!-- TODO PHOTO: before + element -->
 
 Once the wire and pad are tinned, the idea is to melt their solder together. I want to start with the larger pads on the practice PCB, then move toward smaller ones.
 
@@ -390,59 +396,68 @@ Once the wire and pad are tinned, the idea is to melt their solder together. I w
 2. Apply a little fresh flux. Touch both surfaces with the iron so the solder reflows together.
 3. Add a small amount of solder only if necessary, then remove the iron while keeping the wire still.
 4. Let the joint solidify. Inspect it under good light and apply a gentle tug once it has cooled.
-5. Check continuity between the other end of the wire and a separate point on the same copper net. Check that the neighbouring isolated pads remain electrically separate.
 
 A good joint should wet both surfaces and have a smooth transition between the copper and solder, without loose strands or movement. Lead-free joints can look more matte than leaded ones, so shininess alone is a poor criterion. A joint where solder forms a ball around the wire without wetting the pad needs rework.
 
-<!-- TODO PHOTO: first wire-to-pad joints and multimeter result. -->
+At first my pad and my wire was not that bad, but when i try to weld both it did a cold join, i tought that my soldering iron wasn't hot enough or i didn't put it long enough, both didn't. That was the really new part as i'm not used too, i found it more difficult...
+
+I find it more easy with thinner cables, tiping with thin the iron tip feel magical it change a lot the feeling, flux also helps a lot
+
+I'm quite anxious to think about when i'll have to do the biggest cable of the battery
+
+At the end i got a nice cable once i really understand how to do int propperly !
+
+![good wire](../../images/blog/pad_wire_training_last2.jpg)
 
 ### 06.4 // Exercise 3: splice two wires and insulate the joint
 
-<!-- TODO PHOTO: before + element -->
+![2wire](../../images/blog/2wire.jpg)
 
-For this exercise I use two scraps of wire and heat-shrink tubing. Before joining them, slide the tubing onto one of the wires and move it far enough away from the iron that it doesn't shrink prematurely. Strip and lightly tin both ends. Overlap the exposed ends, hold them still and heat them until the solder joins the two conductors. Let the splice cool, inspect it and check continuity. Then cover the entire exposed section with the tubing and shrink it with a suitable heat source.
+For this exercise I use two scraps of wire and heat-shrink tubing. Before joining them, slide the tubing onto one of the wires and move it far enough away from the iron that it doesn't shrink prematurely. Strip and lightly tin both ends. Overlap the exposed ends, hold them still and heat them until the solder joins the two conductors. Let the splice cool and then cover the entire exposed section with the tubing and shrink it with a heat source.
 
-This is also an opportunity to see how a soldered wire becomes rigid near its joint. On actual hardware, insulation and strain relief are separate requirements: the heat-shrink covers exposed metal, while cable support prevents repeated mechanical stress at the solder joint.
+![2wire2](../../images/blog/2wire2.jpg)
 
-<!-- TODO PHOTO: wire splice before and after heat-shrink. -->
+
+Got it from the first time, it was quit easy !
+
+![2wire3](../../images/blog/2wire3.jpg)
 
 ### 06.5 // Exercise 4: create a solder bridge and remove it
 
-<!-- TODO PHOTO: before + element -->
-
-A solder bridge is an (sometimes unintended) connection between two pads. I want to create one deliberately on two independent pads of the unpowered practice PCB, so I know how to recognise and remove it later. Before starting, I'll check with the multimeter that the selected pads are actually isolated from each other.
+A solder bridge is a connection between two pads (which is most of the times unintended). I want to create one deliberately on two independent pads of the unpowered practice PCB, so I know how to recognise and remove it later.
 
 1. Tin both pads and intentionally connect them with excess solder.
-2. Use continuity mode to confirm that the bridge has created a connection.
-3. Add a little flux to the bridge and place a fresh section of desoldering braid over it.
-4. Put the iron tip on the braid, allowing heat to pass through it and melt the solder underneath. The copper braid absorbs the molten alloy.
-5. Lift the iron and braid together while the solder is still molten. If the braid sticks, reheat it instead of pulling against the pad. Cut off the used section before repeating.
-6. Let the PCB cool, inspect the gap and check that continuity between the independent pads is gone. Retin the pads lightly if they need it.
+2. Add a little flux to the bridge and place a fresh section of desoldering braid over it.
+3. Put the iron tip on the braid, allowing heat to pass through it and melt the solder underneath. The copper braid absorbs the molten alloy.
+4. Lift the iron and braid together while the solder is still molten. If the braid sticks, reheat it.
 
-<!-- TODO PHOTO: bridge before removal, the used braid and isolated pads after rework. -->
+Look at how ugly my first bridge was lol :
+
+![ugly](../../images/blog/uglyness.jpg)
+
+After that one i manage to do 2 decents brige but they where quite cold, it was easy to saturate a pad and then wet a lot the soldering iron tip to merge de two blobs.
+
+Removing them is quite easy too, it only need heat and movement or the soldering wick.
+
 
 ### 06.6 // Exercise 5: desolder a wire without destroying the pad
 
-<!-- TODO PHOTO: before + element -->
 
 This time I take one of the joints from exercise 2 and remove its wire. Apply fresh flux, reheat the joint, lift the wire only when the solder is molten and remove excess solder with the braid. Allow the board to cool between attempts. Pads can detach from a PCB when overheated or pulled, and I would much rather discover that limit on the practice board than on my H743.
 
 Inspect the exposed pad for damage, then tin it again and attach a new wire. The exercise is successful if the pad remains attached and the replacement joint passes the same electrical and mechanical checks as before.
 
-### 06.7 // Exercise 6: small pads versus large pads
+I didn't a lot of this exercice but i've successfuly remove 2 wires and reposition them on pad that i saturate nicer...
 
-<!-- TODO PHOTO: before + element -->
-
-For the last exercise I will work with both my wire sizes on the corresponding practice-pad sizes. Larger copper areas absorb heat faster, and thick wire also conducts heat away from the joint. I'll compare how the tip's contact area and the amount of solder affect wetting. If a joint takes too long to heat, stop and let it cool, then reconsider the tip and technique. For the smallest pads, I want to practise controlling the amount of solder and positioning the wire precisely.
-
-<!-- TODO PHOTO: comparison of my larger and smaller solder joints. -->
+<!--
 
 ### 06.8 // Check the results !
 
 I'll keep the failed joints on the board, since they're probably more useful to photograph than the ones I eventually get right. They will be good examples of what not to do !
 
-<!-- TODO PHOTO: both practice PCBs after the exercises, including mistakes and repaired joints. -->
 
 I still have to complete these exercises before soldering the actual electronics. I didn't talk much about my smoke stopper/ShortSaver, but it will be used for the final powered checks.
 
 Next : Part 06 is where the soldering, physical assembly and staged bench checks of the real aircraft will take place (finally !!!).
+-->
+
