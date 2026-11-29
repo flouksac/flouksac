@@ -68,6 +68,8 @@ I've put the 3D files on GitHub here: https://github.com/flouksac/tpu_drone_7
 
 I can't put the FreeCAD file on GitHub as it's too fat, but I'll find a way with Proton Drive or whatever...
 
+EDIT, it is now on proton drive : https://drive.proton.me/urls/PDTEYKD1KR#58fHkQJKMsUU
+
 Once the 3D design was done, I asked my colleague to print it. Happily, he agreed, and he already had some TPU filament he'd never used, so it was a good test for both of us. I know he has a Bambu Lab printer, but I'm not sure which model. It took two or three iterations to get everything looking correct.
 
 ![printing](../../images/printing.png)
@@ -521,6 +523,52 @@ I was really depressed, feeling the gap between training and doing it for real w
 I really hope I didn't burn the ESC's components, as the temperature was high for a long time while I was trying to remove the bad solder...  
 
 I'll update this part tomorrow. 
+
+------
+
+Here's tomorrow's update...
+
+Well...
+
+I packed everything in a cardboard box, carefully put the drone in my backpack and took a Bolt to spend several hours at my colleague's place and (🥁🥁🥁🥁🥁🥁)... \
+It didn't solve the issue... We practised soldering for a few hours, but just like my team's soldering iron, his was cheap too (both cost around €25, I guess), and we didn't manage to melt the solder correctly on the ESC (even with the 2 soldering iron on a single pad). I really hope the ESC didn't get too hot, but this thing seems to be a "brave bête"...
+
+After struggling for 4 hours and trying everything, I packed my cardboard box again, rebuilt my drone and went back home...
+
+Nearly the same progress as yesterday, but now we know for sure what the issue is. Even with his tin/lead solder, it didn't work, so we're sure it's a question of bad soldering irons. The good thing about this day was that we managed to change the position of the bridge on the FC without heating it too much!
+
+I'll add a picture of it soon...
+
+So what can we do next after these two failures?
+
+I placed some last orders on Amazon and La Caméra Embarquée (PLEASE, THIS TIME, DO NOT TAKE 4 WEEKS FOR A SINGLE NATIONAL DELIVERY OR I'LL COME AT YOUR SHOP DIRECTLY BY TGV).
+
+I ordered a 200 W mega-giga soldering iron station on Amazon that heats up to 450°C in 1 or 2 seconds for €107 (it's actually my Christmas gift from my parents)... I'll be able to melt any solder now, for sure (with a smile this time).
+
+It comes with C245 tips, which are way, way, way better than the ones my colleague and I had.
+
+I also ordered some tin/lead solder from Team BlackSheep on La Caméra Embarquée, along with some goodies (three-blade and two-blade propellers, a fire-resistant bag to sleep well with my new artisanal Kaëlion Énergie battery, some zip ties and 8 adhesive motor cable holders to reach the €49.99€ free shipping threshold).
+
+I also bought a third hand on Amazon for 17€ to help me with wire management, etc...
+
+Big shoutout to my parents for the soldering iron and to my colleague and his girlfriend, who welcomed me, totally lost, on a Sunday!
+
+Once I get everything, I'll update the soldering process!
+
+But here's the order I'd like to follow for the blog, or that you can follow if you're skilled enough to do it blindfolded with my schematic from Part 05 in mind :
+
+Soldering steps:
+- 1. XT60 positive and negative cables onto the ESC
+- 2. Capacitor with the 18 AWG cables onto the same pads as the XT60 cables
+- 3. The four motors, with their three cables each, onto the ESC
+- 4. VTX bridge on the bare FC (which is done!!!)
+- 5. VTX onto the FC
+- 6. Camera onto the FC
+- 7. Radio receiver
+- 8. Orange Pi
+- 9. GPS
+
+If I'm right, there are 34 or 36 wires to solder in total, plus the two bridges!
 
 <!-- 
 
