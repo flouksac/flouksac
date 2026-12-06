@@ -18,6 +18,8 @@ rfc1149:
     - number: 6
       label: "FreeCAD, TPU and assembly"
     - number: 7
-      label: "MAVLink and companion services"
+      label: "Making it ready to fly"
     - number: 8
+      label: "MAVLink and companion services"
+    - number: 9
       label: "Flight tests and results"

@@ -452,11 +452,22 @@ You've done your first build! The final fit without soldering looks like this:
 
 Now that you're comfortable building it, feel free to use this guide again for reassembly, repairs or whatever.
 
+### 02.17 // Edit: Motor cable holders
+
+I ordered eight 4 cm cable holders with 3M adhesive backing.
+
+![assemble_39](../../images/blog/adhesives.jpg)
+
+You just need to take two of them for each arm and slide the motor wires through them. Don't stick them to the arms yet, though. Do it after soldering so you can still move the wires around.
+
+![assemble_40](../../images/blog/installation_of_adhesive.jpg)
+
+
 ## 03 // Disassemble just enough to solder
 
 Once the mechanical dry fit is convincing, a few components have to come off again to expose the pads and make room for the soldering iron. 
 
-## 03.1 // First real solder joint, and the biggest one!
+### 03.1 // First real solder joint, and the biggest one!
 
 I'm starting with the ESC. I remove it completely from the drone, which means removing the GPS and the drone's plate first, detaching the antenna TPU support and also removing the FC. 
 
@@ -555,20 +566,200 @@ Big shoutout to my parents for the soldering iron and to my colleague and his gi
 
 Once I get everything, I'll update the soldering process!
 
-But here's the order I'd like to follow for the blog, or that you can follow if you're skilled enough to do it blindfolded with my schematic from Part 05 in mind :
+------
 
-Soldering steps:
-- 1. XT60 positive and negative cables onto the ESC
-- 2. Capacitor with the 18 AWG cables onto the same pads as the XT60 cables
-- 3. The four motors, with their three cables each, onto the ESC
-- 4. VTX bridge on the bare FC (which is done!!!)
-- 5. VTX onto the FC
-- 6. Camera onto the FC
-- 7. Radio receiver
-- 8. Orange Pi
-- 9. GPS
+But just before that, let me show you my setup and the latest items I ordered.
 
-If I'm right, there are 34 or 36 wires to solder in total, plus the two bridges!
+From La Caméra Embarquée:
+
+- Two sets of propellers (4 × black Gemfan three-blade 7x3.7x3 at 4.50€ and 4 × white Gemfan two-blade 7x3.5x2 at 2.90€).
+- Some 60% tin / 40% lead solder from Team BlackSheep at 9.90€ (leaded solder is so much easier to melt and work with, it's a game changer!).
+- A bag of 100 black nylon zip ties at 2.25€.
+- Two kits of four adhesive motor cable holders at 4.80€ each, instead of using electrical tape for holding the motor cables.
+- A fire-resistant bag to store my battery at 21€.
+
+And from Amazon:
+
+- The WEP 982D-SE 200 W precision soldering station at 103€ during Black Friday (122€ normally), which comes with seven C245 soldering tips (which are so much better than the shitty ones I had before). This soldering iron heats up so fast!!! In just one or two seconds, it goes from room temperature to 410°C. I can finally melt solder even on components that dissipate a lot of heat, like the ESC. With the combination of a good soldering iron, good no-clean flux and good solder, it was a pleasure to work with ! I spent hours soldering, and my solder joints got cleaner and cleaner, from the biggest ones to the smallest ones.
+- I also bought a helping hands tool with a magnifying glass and four flexible arms for 17€.
+- I ordered a small USB-C fan to use it as a fume extractor to suck away the fumes while soldering: [Amazon link](https://www.amazon.fr/dp/B0GY4BN4YX?ref=ppx_yo2ov_dt_b_fed_asin_title) at 25€.
+
+In exchange for three beers and one of my soldering practice PCBs, my colleague gave me a 3D-printed vice. It turned out to be really handy when soldering the capacitor, as it's cylindrical and my helping hands tool wasn't particularly good at holding it.
+
+So, these last orders cost me around 195€. I'll add them to part 02 to update the total cost of the build, but I'm not motivated enough to edit it right now ahah.
+
+A quick photo of my setup before I show you how I soldered all this shit :
+
+![solder setup](../../images/blog/setup_solder.jpg)
+
+### 03.2 // Preparation of the ESC
+
+For the ESC, the capacitor and the motors, I used a C245-3C tip, which is one of the largest tips I have. It makes it easier to melt larger amounts of solder, especially since we don't need much precision for this part.
+
+Here's the ESC with the shitty solder joints from my previous attempts:
+
+![shitty esc](../../images/blog/shitty_ecs.jpg)
+
+I finally managed to tin the pads properly with my new soldering iron!
+
+![not shitty esc](../../images/blog/not_shitty_ecs.jpg)
+
+Then I soldered the wires like this after tinning them:
+
+![esc soldered](../../images/blog/esc_soldered.jpg)
+
+I did another dry fit to check the wire positioning. I actually made a small mistake on my first attempt: the red positive wire was too far off-centre, so I had to reheat the joint and move it closer to the centre.
+
+![esc fit after soldering cables](../../images/blog/esc_fit.jpg)
+
+### 03.3 // Installation of the capacitor on the ESC
+
+For this part, I used the 3D-printed vice I mentioned earlier, which my colleague gave me.
+
+![etaux_capacitor](../../images/blog/etaux_capacitor.jpg)
+
+The first two solder joints secure the PCB with the diodes to the capacitor. I also tinned the wires.
+
+![prep_capacitor](../../images/blog/prep_capacitor.jpg)
+
+Then I soldered the wires to each lead of the capacitor, connecting them to the PCB as neatly as possible. I should have kept everything a bit more compact and the exposed leads shorter. It's not too bad, though, as long as everything is properly insulated and nothing comes into contact with the frame.
+
+![prep_capacitor2](../../images/blog/prep_capacitor2.jpg)
+
+I had two pieces of heat-shrink tubing to insulate the assembly from the frame. The first one was quite small, so I only used it to cover the PCB.
+
+![prep_capacitor3](../../images/blog/prep_capacitor3.jpg)
+
+Then I used the second one to hold the wires alongside the capacitor and wrap the whole assembly together.
+
+![prep_capacitor4](../../images/blog/prep_capacitor4.jpg)
+
+Once the capacitor was in place, I fitted the ESC above it to check that nothing was interfering with it and to work out where to cut the wires.
+
+![fit_under](../../images/blog/fit_under.jpg)
+
+I tinned the wires after cutting them to length.
+
+![prep_capacitor5](../../images/blog/prep_capacitor5.jpg)
+
+I held everything in place with my helping hands tool.
+
+![prep_capacitor6](../../images/blog/prep_capacitor6.jpg)
+
+Then I tinned the pads...
+
+![prep_capacitor7](../../images/blog/prep_capacitor7.jpg)
+
+And soldered everything together as shown below.
+
+![prep_capacitor8](../../images/blog/prep_capacitor8.jpg)
+
+Once everything was soldered, I did another dry fit.
+
+![fit_under2](../../images/blog/fit_under2.jpg)
+
+### 03.4 // Soldering the motors
+
+As mentioned in my earlier edit, I now have adhesive motor cable holders. I didn't stick them to the arms yet, as it's much easier to work when I can still move the wires around.
+
+![motor_adhesiv](../../images/blog/motor_adhesiv.jpg)
+
+Then I cut the wires of the first motor to length and tinned them.
+
+![motor_cut_prep](../../images/blog/motor_cut_prep.jpg)
+
+I soldered the first motor...
+
+![motor_soldered1](../../images/blog/motor_soldered1.jpg)
+
+And followed the same pattern for the remaining three.
+
+![motor_soldered_all](../../images/blog/motor_soldered_all.jpg)
+
+### 03.5 // Cleaning up the VTX solder bridge on the FC
+
+For the remaining solder joints, I used a C245-S1 tip, which is similar to a C245-1 but with an angled shape that makes tinning wires and precision soldering much more comfortable.
+
+I'd already done this part with my colleague, but I cleaned up the solder bridge even further with my new soldering iron, and it went perfectly ;)!
+
+![clean bridge](../../images/blog/clean_bridge.jpg)
+
+### 03.6 // Soldering the VTX
+
+Soldering the VTX was also pretty straightforward. I just followed my wiring diagram, paying attention to the UART connections.
+
+As with all the following components, I cut the wires to length and tinned both the wires and the pads beforehand. It makes everything much easier to work with!
+
+![solder](../../images/blog/solder_vtx.jpg)
+
+### 03.7 // Soldering the camera onto the FC
+
+As usual, I cut the wires to length and tinned both the wires and the pads.
+
+![prep_cam](../../images/blog/prep_cam.jpg)
+
+Then I soldered everything according to my wiring diagram from part 05.
+
+![prep_cam2](../../images/blog/prep_cam2.jpg)
+
+### 03.8 // Installing the radio receiver
+
+The radio receiver was pretty much the same as the camera, except that I had to solder the wires at both ends.
+
+![prep_radio](../../images/blog/prep_radio.jpg)
+
+![prep_radio2](../../images/blog/prep_radio2.jpg)
+
+![solder](../../images/blog/solder_radio.jpg)
+
+I ended up using a zip tie because my 3D-printed TPU closer was too flexible and didn't hold the radio receiver firmly enough.
+
+![install](../../images/blog/install_radio.jpg)
+
+### 03.9 // Connecting the Orange Pi to the FC
+
+I had a lot of trouble with the M2.5 screws... I had to use a pair of pliers to remove them because their heads were already stripped after just one installation... So I replaced them with brand-new ones but they are still shitty.
+
+I also made a small mistake and put solder to the wrong pin. I didn't caused any harm i guess. I really had to pay attention here because I was soldering from the opposite side of the board compared to my wiring diagram, so everything was mirrored.
+
+Tinning the 2 UART pins and ground. No 5 V needed !
+
+![orange_solder_prep](../../images/blog/orange_solder_prep.jpg)
+
+Installing the wires.
+
+![orange_solder_prep2](../../images/blog/orange_solder_prep2.jpg)
+
+Mounting the Orange Pi back onto the frame and adjusting the wire lengths.
+
+![orange_solder_prep3](../../images/blog/orange_solder_prep3.jpg)
+
+Soldering the Orange Pi wires to UART2 on the FC.
+
+![orange_solder_prep4](../../images/blog/orange_solder_prep4.jpg)
+
+### 03.10 // The last component: soldering the GNSS
+
+First, I cut off one end of the GNSS adapter cable.
+
+![gps_prep](../../images/blog/gps_prep.jpg)
+
+Tinning the wires.
+
+![gps_prep2](../../images/blog/gps_prep2.jpg)
+
+Soldering them.
+
+![gps_prep3](../../images/blog/gps_prep3.jpg)
+
+Finally, I routed the cable through the frame so I could plug it into the GNSS module.
+
+![gps_prep4](../../images/blog/gps_prep4.jpg)
+
+### 03.11 // Soldering is Done !
+
+Now that soldering is done i will create a bonus part for p06 checking up everything and preparing the drone to flight !
+
 
 <!-- 
 

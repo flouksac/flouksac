@@ -7,7 +7,7 @@ image: "images/thumbs/pigeon-goes-brrr.png"
 tags: ["fpv", "warflying", "crafting", "wifi"]
 playlists: ["Red Teaming Drone ?"]
 chapter_series: "RFC 1149"
-episode: 8
+episode: 9
 ---
 
 {{< callout title="TL;DR // What you will learn" >}}
