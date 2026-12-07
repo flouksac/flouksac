@@ -607,17 +607,220 @@ This will be particularly useful for reviewing my flights afterwards.
 
 <!-- TODO: test the DVR, document my microSD card and add my first recorded FPV footage. -->
 
-### 08.5 // FPV checklist
+### 08.5 // Ricing my OSD
+
+The default ArduPilot OSD is functional but not particularly sexy... So I spend some time designing my own layout, playing with the position of each element and trying to find a good balance between useful telemetry and visibility.
+
+It takes me quite a few iterations before I finally settle on something I like.
+
+Since I use an analogue MAX7456-compatible OSD, I work with a 30 × 13 character grid to keep it compatible with both NTSC and PAL. Each panel has three parameters:
+
+- `OSD1_<PANEL>_EN`: enables or disables the panel.
+- `OSD1_<PANEL>_X`: horizontal position.
+- `OSD1_<PANEL>_Y`: vertical position.
+
+I manually work out the coordinates, taking into account the width of the symbols, the units and the space between each group of information.
+
+I organise my OSD as follows:
+
+| Position          | Information                                     |
+| -------------------| -------------------------------------------------|
+| Top left          | Flight mode and arming status                   |
+| Top centre        | Compass                                         |
+| Top right         | Flight timer                                    |
+| Upper left        | Throttle, roll and pitch                        |
+| Upper right       | Battery voltage, current and consumed mAh       |
+| Centre            | Artificial horizon                              |
+| Above the horizon | ArduPilot messages and warnings                 |
+| Bottom left       | Ground speed, vertical speed, altitude and Home |
+| Bottom right      | Link quality, RSSI, GPS satellites and HDOP     |
+| Bottom centre     | Maximum ESC temperature                         |
+
+I also discover that ArduPilot provides several native fonts. I choose Digital (`OSD_FONT = 4`), which gives the whole thing a nice retro look.
+
+<!-- TODO: insert my final SVG and a picture of the actual OSD through the goggles. -->
+
+I save my configuration as a new parameter file and load it into QGroundControl and reboot the FC.
+
+Reference: [ArduPilot OSD documentation](https://ardupilot.org/copter/docs/common-osd-overview.html).
+
+### 08.6 // FPV checklist
 
 - [x] Power up the goggles.
 - [x] Receive the camera image using Auto Scan.
 - [x] VTX recognised by ArduPilot.
 - [x] No more unexpected motor twitching during power-up.
-- [ ] Check the OSD and customise its layout.
+- [x] Check the OSD and customise its layout.
 - [x] Confirm the actual VTX frequency and transmission power.
-- [ ] Record and play back my first DVR footage.
+- [ ] Record and play back my first DVR footage (i need a microsd card first).
 
 References: [HGLRC VR001 manual](https://manuals.plus/m/9113bfc14a8b5f5f890879f65bb1f4026ab3773d914d5c9bab303dc4ee0f107b), [ArduPilot VTX support](https://ardupilot.org/copter/docs/common-vtx.html).
 
 <!-- TODO: goggles photo, labelled controls and first DVR clip. -->
 
+## 09 // ESC and motor checks
+
+The twitching has finally disappeared, the FC communicates with the ESC and I now feel confident enough to connect the battery directly, without my smoke stopper... 😮‍💨
+
+Time to make those motors spin ! 
+
+### 09.1 // Configuring the ESC
+
+In QGroundControl, I go to `Vehicle Configuration → ESC` and configure DShot300 as my output protocol.
+
+One nice thing about DShot is that, unlike traditional PWM, it doesn't require ESC throttle range calibration.
+
+Here is my final ESC configuration :
+
+| Parameter            | Value                  |
+| ----------------------| ------------------------|
+| Output protocol      | DShot300               |
+| Output PWM min / max | 1000 / 2000            |
+| DShot ESC type       | BLHeli32 / Kiss / AM32 |
+| DShot output rate    | 1 kHz                  |
+| Spin when armed      | 0.10                   |
+| Spin minimum         | 0.15                   |
+| Spin maximum         | 0.95                   |
+
+The last three values are my starting configuration and may evolve during the tuning phase.
+
+After rebooting the FC, I get the following message :
+
+```text
+Info: RCOut: DS300:1-4 PWM:5-8 NeoP:9
+```
+
+This confirms that ArduPilot uses DShot300 on the first four outputs.
+
+### 09.2 // Figuring out the motor mapping
+
+With all four propellers removed, I go to `Vehicle Configuration → Motors`. QGroundControl allows me to test each motor individually using the A, B, C and D buttons.
+
+Something worth mentioning here is that the motor test letters, the logical motor numbers in ArduPilot and the physical outputs of the FC are three different things.
+
+I identify each motor by running the individual tests and comparing its physical position with the Quad X diagram provided in the ArduPilot documentation.
+
+Interestingly, the `All` button only makes my last motor spin, while all four motors respond perfectly to individual commands. This appears to be related to how QGroundControl sends successive motor test commands to ArduPilot.
+
+Instead of touching my wiring or soldering anything again (I've had enough of that ahah), I simply remap the motor functions through `Vehicle Configuration → Servo Outputs`.
+
+Here is the configuration I end up with :
+
+| FC output | Function | Parameter value |
+|---|---|---:|
+| OUT1 | Motor4 | 36 |
+| OUT2 | Motor1 | 33 |
+| OUT3 | Motor2 | 34 |
+| OUT4 | Motor3 | 35 |
+
+### 09.3 // Motor rotation
+
+My four motors initially spin clockwise. For the standard Quad X mixer, I need two motors spinning clockwise (CW) and two spinning counterclockwise (CCW).
+
+Here is my final motor layout, viewed from above :
+
+```text
+                FRONT _ CAMERA
+                     / \
+                      |
+       D / Motor3            A / Motor1
+       OUT4 — CW             OUT2 — CCW
+            ↻                     ↺
+             ╲                   ╱
+              ╲                 ╱
+               ┌───────────────┐
+               │   My drone    │
+               └───────────────┘
+              ╱                 ╲
+             ╱                   ╲
+            ↺                     ↻
+       C / Motor2            B / Motor4
+       OUT3 — CCW            OUT1 — CW
+```
+
+AM32 supports changing motor direction electronically through DShot commands. ArduPilot exposes the `SERVO_BLH_RVMASK` parameter for this purpose.
+
+The subtlety here is that this bitmask refers to the **physical FC outputs**, not the logical motor numbers.
+
+In my configuration, the two outputs that require reversing are OUT2 and OUT3, which gives me a bitmask of `2 + 4 = 6`.
+
+I keep 3D mode disabled and reboot both the FC and the ESC before checking the motor directions again.
+
+### 09.4 // ESC telemetry
+
+Another nice surprise comes from my custom OSD as I can already see an ESC temperature of 46°C while the drone is sitting on my table.
+
+This confirms that at least some ESC telemetry is reaching ArduPilot. I still need to verify the individual ESC readings, RPM telemetry and current measurement before using them for further tuning.
+
+### 09.5 // Final thoughts
+
+The four motors now respond individually, their physical mapping matches the Quad X configuration and their rotation directions appear correct.
+
+I can finally control all four motors of my pigeon !
+
+I now just need to validate the mixer against my Deadcat geometry, check the remaining failsafes and complete the sensor calibration before installing the propellers for the first flight.
+
+We're getting ridiculously close now ;)
+
+**References (again):**
+
+- [ArduPilot : Connect ESCs and Motors](https://ardupilot.org/copter/docs/connect-escs-and-motors.html)
+- [ArduPilot : DShot ESCs](https://ardupilot.org/copter/docs/common-dshot-escs.html)
+- [ArduPilot : ESC Calibration](https://ardupilot.org/copter/docs/esc-calibration.html)
+
+## 10 // Flight safety, simulator and the last checks
+
+At this point the Pigeon boots, receives radio commands, recognises its GNSS and no longer has the twitching symptom during the last electronics-only test. That's quite a change from the beginning of the evening, but I don't have a flight-ready aircraft just yet.
+
+And maybe I should learn how to fly before breaking a 7-inch drone on my first attempt ahah. I plan to practise basic orientation, control and landings with the Pocket as a USB joystick in a simulator. I did around 5 hours (which is so little on webfpv). I'll update this part once I fell confident enough for real flight.
+
+
+------
+
+wip
+<!--
+
+## 11 // Centre of gravity, real weight and final pictures
+
+My spreadsheet from the earlier design stage predicts 1,305.12 g before the allowance, or 1,535.44 g when 15% of the final mass is reserved. These are historical estimates. Several things have changed, and I still need to weigh the finished aircraft and check the balance with the actual first-flight configuration, battery restraint and cable routing.
+
+| Measurement | Actual value |
+|---|---|
+| Assembled drone without flight battery | TODO |
+| Kaëlion 6S battery | TODO |
+| Actual take-off mass | TODO |
+| Difference from original estimate | TODO |
+
+ TODO: scale reading, balance check, top/bottom/front/rear/side photos, stack and antenna close-ups, exploded FreeCAD comparison. 
+
+## 12 // So... does the pigeon fly?
+
+Here is my current checklist, updated after the December 6th session. I separate a completed bench observation from the checks that are required for an actual flight.
+
+| Item                                                                        | Status                                 |
+| -----------------------------------------------------------------------------| ----------------------------------------|
+| Assembly inspection and basic resistance tests                              | Done, with limitations described above |
+| Battery charging and initial voltage measurement                            | Done                                   |
+| Protected electronics-only power-up                                         | Done                                   |
+| FC USB connection and firmware identification                               | Done                                   |
+| DShot configuration and disappearance of twitching                          | Observed                               |
+| GNSS detection, EKF and IMU initialisation                                  | Observed                               |
+| ELRS TX/RX update and bind                                                  | Done                                   |
+| RC calibration and switch identification                                    | Done                                   |
+| Flight-mode selection in QGC                                                | Configured on bench                    |
+| FC/ESC harness and regulated supplies                                       | Pending                                |
+| Battery voltage/current calibration and protection actions                  | Pending                                |
+| Compass, GNSS fix, sensor orientation and independent stick-direction check | Pending                                |
+| Radio stability/loss/recovery and telemetry issue                           | Pending final validation               |
+| Individual motor tests and propulsion check                                 | Pending                                |
+| FPV image, OSD and DVR                                                      | Pending                                |
+| Mass, balance, pilot practice and flight-area checks                        | Pending                                |
+| First flight                                                                | Not yet attempted                      |
+
+I keep the propellers off until the remaining safety-critical checks are complete. This list is my way of keeping track of the work, not a certification of flight readiness.
+
+A few hours ago, one of my motors was doing a little dance of its own and my radio couldn't even talk to the receiver. Now I can see the aircraft responding in QGroundControl. For something that starts as a pile of carbon plates, PCBs and way too many tiny screws, I am quite happy with the progress.
+
+The pigeon is alive! Does it fly? Not yet... but we're getting there. ;)
+
+<!-- TODO: update after actual first flight, with real observations, photographs and post-flight inspection. -->

@@ -15,3 +15,5 @@ What the completed drone actually weighs, how much power and RF performance it a
 {{< /callout >}}
 
 <!-- TODO: leave results empty until the aircraft has been tested and measured. -->
+
+restrospective du projet ! remise en question de ce que j'ai fait, les grosses galeres, les succes, qu'est ce que j'ai apris, ma vision du fpv...  

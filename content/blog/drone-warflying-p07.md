@@ -15,3 +15,5 @@ How the Orange Pi and ArduPilot exchange telemetry over MAVLink, how companion s
 {{< /callout >}}
 
 <!-- TODO: keep the article otherwise empty until the FC↔Orange Pi connection is tested. -->
+
+weaponized !!!

@@ -378,7 +378,7 @@ Note that the SD card slot is accessible if needed!
 - 1 × upper carbon plate
 - 2 × M3 × 10 mm screws
 
-![assemble_31](../../images/blog/assemble_30.jpg)
+![assemble_31](../../images/blog/assemble_31.jpg)
 
 **Assembly:**
 
@@ -568,7 +568,23 @@ Once I get everything, I'll update the soldering process!
 
 ------
 
-But just before that, let me show you my setup and the latest items I ordered.
+Again, new updates ! i receive my orders !
+
+Initialy i wanted to follow theses steps for soldering, so if you feel you're skilled enough to do it blindfolded with my schematic from Part 05 in mind. Here it is :
+
+- XT60 positive and negative cables onto the ESC
+- Capacitor with the 18 AWG cables onto the same pads as the XT60 cables
+- The four motors, with their three cables each, onto the ESC
+- VTX bridge on the bare FC (which is done!!!)
+- VTX onto the FC
+- Camera onto the FC
+- Radio receiver
+- Orange Pi
+- GPS
+
+If I'm right, there are about ~45 things to solder in total (if we count each extremity of the wires), plus the two bridges!
+
+Now, let me show you my setup and the latest items I ordered.
 
 From La Caméra Embarquée:
 
@@ -591,6 +607,10 @@ So, these last orders cost me around 195€. I'll add them to part 02 to update 
 A quick photo of my setup before I show you how I soldered all this shit :
 
 ![solder setup](../../images/blog/setup_solder.jpg)
+
+Also i put the recap of the wiring schema 
+
+![schema](../../images/schema_soc.png)
 
 ### 03.2 // Preparation of the ESC
 
@@ -722,7 +742,7 @@ I had a lot of trouble with the M2.5 screws... I had to use a pair of pliers to 
 
 I also made a small mistake and put solder to the wrong pin. I didn't caused any harm i guess. I really had to pay attention here because I was soldering from the opposite side of the board compared to my wiring diagram, so everything was mirrored.
 
-Tinning the 2 UART pins and ground. No 5 V needed !
+Tinning the 2 UART pins and ground. No 5 V needed ! I tin the pins : PI5/PI6 and ground 
 
 ![orange_solder_prep](../../images/blog/orange_solder_prep.jpg)
 
