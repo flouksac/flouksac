@@ -77,7 +77,7 @@ Mine doesn't have auto-ranging or an audible continuity mode. I mainly use resis
 | DC voltage | V⎓ 20             | Accessible low-voltage regulated supplies  |
 | Diode test | Diode symbol      | Additional checks if needed                |
 
-![multimeter](../../images/blog/multimeter.jpg)
+![multimeter](../../images/blog/multimeter.png)
 
 Before measuring anything, I touch both probes together on the 200 Ω range, then separate them.
 
@@ -525,7 +525,7 @@ The default ArduCopter flight-mode selector is CH5. I move that selector to CH6 
 <!-- TODO: insert Flight Modes screenshot (image from 21:57:15). -->
 
 
-## 08 // Let's see what the pigeon sees
+## 08 // Let's see what the quad sees
 
 I finally take my HGLRC VR001 goggles out of their box after all the delivery drama of part 02! On the drone, I use a Caddx Ratel 2 analogue camera and a SpeedyBee TX800 VTX.
 
@@ -752,11 +752,11 @@ Another nice surprise comes from my custom OSD as I can already see an ESC tempe
 
 This confirms that at least some ESC telemetry is reaching ArduPilot. I still need to verify the individual ESC readings, RPM telemetry and current measurement before using them for further tuning.
 
-### 09.5 // Final thoughts
+### 09.5 // Final thoughts on motors
 
 The four motors now respond individually, their physical mapping matches the Quad X configuration and their rotation directions appear correct.
 
-I can finally control all four motors of my pigeon !
+I can finally control all four motors of my quad !
 
 I now just need to validate the mixer against my Deadcat geometry, check the remaining failsafes and complete the sensor calibration before installing the propellers for the first flight.
 
@@ -768,59 +768,237 @@ We're getting ridiculously close now ;)
 - [ArduPilot : DShot ESCs](https://ardupilot.org/copter/docs/common-dshot-escs.html)
 - [ArduPilot : ESC Calibration](https://ardupilot.org/copter/docs/esc-calibration.html)
 
-## 10 // Flight safety, simulator and the last checks
+## 10 // Me Sunday before my deadline : "Surely this won't take all day !"
 
-At this point the Pigeon boots, receives radio commands, recognises its GNSS and no longer has the twitching symptom during the last electronics-only test. That's quite a change from the beginning of the evening, but I don't have a flight-ready aircraft just yet.
+Well... It does.
 
-And maybe I should learn how to fly before breaking a 7-inch drone on my first attempt ahah. I plan to practise basic orientation, control and landings with the Pocket as a USB joystick in a simulator. I did around 5 hours (which is so little on webfpv). I'll update this part once I fell confident enough for real flight.
+At this point the drone boots, receives radio commands, recognises its GNSS and I can control each of the four motors. I have around five hours of practice on WebFPV, which is not much at all, but I am hoping to finish the configuration today. My project presentation is tomorrow and I still have the Orange Pi to deal with.
+
+I end up spending most of the day trying to calibrate a bloody compass.
+
+### 10.1 // Giving ArduDeck a try
+
+While using QGroundControl I get quite a few warnings or bad calibration. I discover [ArduDeck](https://ardudeck.com/) via their articles and decide to give it a try on Linux. I download the AppImage, make it executable and launch it...
+
+```bash
+chmod +x ArduDeck-*.AppImage
+./ArduDeck-*.AppImage
+```
+
+I connect to the FC using `/dev/ttyACM0` at 115200 baud. I'm actually quite surprised by the quality of this software even if it feels vibe coded ! The interface looks really nice, the OSD editor is much more pleasant to use than editing coordinates manually and I particularly like the way it visualises every settings.
+
+Unfortunately, I run into a few issues with the beta (0.1.2). I get some warnings about DTR/RTS, calibration results that the application says haven't persisted after reboot, and eventually the renderer crashes:
+
+What gives me the biggest scare is the vehicle profile system. I tought I've lost my original configuration, the motors no longer reacted as expected and my beautiful OSD looks completely unalign... I also realise that at one point I'm connected to the local SITL simulator, rather than the physical FC on USB. Oops.
+
+I find the distinction between profiles, the simulator and the actual vehicle configuration a bit confusing at the ending stage. When i wanted to look at my profile export it contains only seven parameters, whereas the complete QGroundControl export contains 1,228. Quite a difference!
+
+I really like what the developers are doing with ArduDeck, and I'll probably try it again when it has matured a bit (and support orange pi as companion computer). For now I prefer to go back to QGroundControl to finish the configuration. 
+
+### 10.2 // Recovering my configuration (and my OSD!)
+
+Luckily I have been saving successive versions of my ArduPilot parameters. I close ArduDeck, reconnect the real FC in QGroundControl and export its parameters using `Parameters → Tools → Save to file` to test the diff.
+
+Comparing the two files, I find 64 modified parameters but no missing ones. My ESC configuration, motor mapping, serial interfaces and compass coefficients where still fine. Some accelerometer values, MAVLink stream rates, flight modes and OSD positions had changed.
+
+I recovered the OSD by comparing the coordinates in V10 and V11 and restoring only my modified OSD position parameters.
+
+## 11 // The bloody compass
+
+I seriously underestimated how much time this tiny component would cost me.
+
+My "gps" is combines a u-blox M10 GNSS receiver and a QMC5883P magnetometer (compass). The GPS can report a perfectly plausible position while the compass reports a completely wrong heading. They are two different sensors even though they're in the same little enclosure.
+
+My recurring error is:
+
+```text
+PreArm: Check mag field (xy diff:329>100)
+```
+
+At one point the difference even reaches 404 mG. This is a magnetic-field consistency check. I try calibrating indoors, outside, with and without the battery, after removing the screws of the TPU GPS support... And it feels like every new calibration is worse than the previous one.
+
+### 11.1 // Is QGroundControl lying to me ?
+
+The compass calibration can finish successfully in QGroundControl even when the quality indicator is completely red. This confuses me quite a lot because ArduDeck sometimes rejects similar calibrations.
+
+My first numerical fitness was 12 (which isn't that bad) then got arround 43... and worst or better but never less than 25... (Lower is better). My `COMPASS_CAL_FIT` setting has been left as default at 16 because i didn't want to increase the threshold or disable the compass checks to get rid of the warnings.
+
+I also get:
+
+```text
+MagCal: No location, fix_radius skipped
+Mag(0) good orientation: 2 2.2
+```
+
+The first message concerns the geographic field-strength correction, which needs a location. 
+The second refers to orientation (2 is Yaw 90°). 
+
+### 11.2 // My Li-ion battery is apparently a compass accessory now
+
+I try to open `Analyze Tools → MAVLink Inspector → RAW_IMU` and watch `xmag`, `ymag` and `zmag`. I keep the drone and sensor as still as possible while moving the battery.
+
+Here are some of my readings in mG :
+
+```text
+Battery around 10 cm away : (390, 20, 35)
+Battery brought closer   : (-77, 42, -430)
+Battery moved away again : (392, 15, 35)
+```
+
+For the magnitude of the field I use:
+
+```text
+B = sqrt(xmag² + ymag² + zmag²)
+```
+
+The magnitude alone is misleading. The change between the first and second vectors is around 660 mG, larger than the local terrestrial magnetic field (roughly 480–490 mG around where i am). The direction changes dramatically and the measurements return to almost their original values when I move the battery away.
+
+I also observe changes with the battery disconnected, which suggests there is a static magnetic component rather than just interference from the current flowing through the XT60. The metal casings and other ferromagnetic parts of a cylindrical Li-ion pack are my main suspects.
+
+My laptop doesn't help either. Moving it closer to the module changes the readings too. Its speakers and magnets can also be sources. Removing the TPU support screws, however, makes no difference in my test.
 
 
-------
+### 11.4 // Finally, a useful experiment
 
-wip
-<!--
+I remove the battery entirely and power the FC from USB only. I do AGAIN another calibration and the quality indicator ends up right around the green/yellow boundary!
 
-## 11 // Centre of gravity, real weight and final pictures
+My results throughout the day look like this :
 
-My spreadsheet from the earlier design stage predicts 1,305.12 g before the allowance, or 1,535.44 g when 15% of the final mass is reserved. These are historical estimates. Several things have changed, and I still need to weigh the finished aircraft and check the balance with the actual first-flight configuration, battery restraint and cable routing.
+```text
+First calibration with battery                        ~43.5
+Outdoor calibration with battery                      ~22.5
+USB only, battery far away                             ~8.4
+Battery installed and powered                         ~18.5
+Battery installed, disconnected                         ~25
+Best calibration with battery installed after 30 try  ~13.5
+```
 
-| Measurement | Actual value |
-|---|---|
-| Assembled drone without flight battery | TODO |
-| Kaëlion 6S battery | TODO |
-| Actual take-off mass | TODO |
-| Difference from original estimate | TODO |
+This is reassuring. It doesn't prove that my compass is perfect, but it does show that the same hardware is capable of producing a much better calibration when the battery is removed. Of course I can't just keep the USB-only calibration and reinstall the battery because that changes the magnetic environment again.
 
- TODO: scale reading, balance check, top/bottom/front/rear/side photos, stack and antenna close-ups, exploded FreeCAD comparison. 
+### 11.5 // What finally helps on my build
 
-## 12 // So... does the pigeon fly?
+I can't print another GPS quickly, so I work with the existing chassis. I move the battery as far back as the mounting arrangement permits, with the XT60 cable toward the rear, and keep it strapped.
 
-Here is my current checklist, updated after the December 6th session. I separate a completed bench observation from the checks that are required for an actual flight.
+Here are my recommendations for a "better" calibration of the compass
 
-| Item                                                                        | Status                                 |
-| -----------------------------------------------------------------------------| ----------------------------------------|
-| Assembly inspection and basic resistance tests                              | Done, with limitations described above |
-| Battery charging and initial voltage measurement                            | Done                                   |
-| Protected electronics-only power-up                                         | Done                                   |
-| FC USB connection and firmware identification                               | Done                                   |
-| DShot configuration and disappearance of twitching                          | Observed                               |
-| GNSS detection, EKF and IMU initialisation                                  | Observed                               |
-| ELRS TX/RX update and bind                                                  | Done                                   |
-| RC calibration and switch identification                                    | Done                                   |
-| Flight-mode selection in QGC                                                | Configured on bench                    |
-| FC/ESC harness and regulated supplies                                       | Pending                                |
-| Battery voltage/current calibration and protection actions                  | Pending                                |
-| Compass, GNSS fix, sensor orientation and independent stick-direction check | Pending                                |
-| Radio stability/loss/recovery and telemetry issue                           | Pending final validation               |
-| Individual motor tests and propulsion check                                 | Pending                                |
-| FPV image, OSD and DVR                                                      | Pending                                |
-| Mass, balance, pilot practice and flight-area checks                        | Pending                                |
-| First flight                                                                | Not yet attempted                      |
+1. Save a complete parameter export before making changes.
+2. Keep the GPS module fixed and the battery attached as far as possible and powered for the final calibration.
+3. Move the laptop as far away as the USB cable allow, phones and nearby metal. An open outdoor area is preferable, although my first attempt outside wasn't the miracle cure I hoped for :(
+4. In QGroundControl you have to keep the compass enabled and leave Fast Calibration unchecked (unless your drone is huge).
+5. Rotate the aircraft smoothly through all orientations, covering the different axes. In my experience, doing this reasonably quickly works much better than painfully slow rotations and produce better results.
+6. Check the resulting quality gauge, reboot, then read the new pre-arm messages and save another parameter export.
 
-I keep the propellers off until the remaining safety-critical checks are complete. This list is my way of keeping track of the work, not a certification of flight readiness.
+And eventually... OMG, yellow ! With the battery connected !
 
-A few hours ago, one of my motors was doing a little dance of its own and my radio couldn't even talk to the receiver. Now I can see the aircraft responding in QGroundControl. For something that starts as a pile of carbon plates, PCBs and way too many tiny screws, I am quite happy with the progress.
+I've seen then on the export that my compass matrix is now populated, and after reboot both EKF instances complete their initial yaw alignment. 
+Most importantly, my `Check mag field` warning stops appearing. My `COMPASS_CAL_FIT` remains 16 and `ARMING_MAGTHRESH` remains 100 so i'm all good with my failsafes.
 
-The pigeon is alive! Does it fly? Not yet... but we're getting there. ;)
+I wouldn't claim that yellow is ideal or that I have measured the magnetic interference under motor load. Nevertheless, compared with what I've been seeing all day, this feels like a small miracle. I'm not touching these coefficients again without a good reason !
 
-<!-- TODO: update after actual first flight, with real observations, photographs and post-flight inspection. -->
+References: [ArduPilot compass calibration](https://ardupilot.org/copter/docs/common-compass-calibration-in-mission-planner.html), [magnetic interference](https://ardupilot.org/copter/docs/common-magnetic-interference.html), [advanced compass setup](https://ardupilot.org/copter/docs/common-compass-setup-advanced.html).
+
+### 11.6 // And now the GPS thinks I'm in the stratosphere
+
+Just when I think I'm finished, I get:
+
+```text
+PreArm: Baro: GPS alt error 33123m (see BARO_ALTERR_MAX)
+```
+
+Apparently my quad wants to go to space before I've even flown it.
+
+I inspected again `GPS_RAW_INT` in the MAVLink Inspector. After another restart it was good and I get a 3D fix with seven satellites, an altitude of about 74 m and an HDOP of 4.26. The altitude is plausible again, but the reception inside my apartment isn't great. Later the EKF establishes its origin and reports using GPS on both IMUs.
+
+## 12 // Final configuration and failsafes
+
+Once the sensors stop giving me new surprises, I save another full parameter export. I check the battery settings, flight modes and arming controls against what I actually see in QGroundControl.
+
+### 12.1 // Battery monitoring
+
+I compare the battery voltage with my multimeter and keep a voltage multiplier of 11.145. I use 17 A/V as the starting current-sensor coefficient from the board documentation. 
+
+My V20 export contains these settings:
+
+```ini
+BATT_MONITOR     = 4
+BATT_CAPACITY    = 5000
+BATT_VOLT_MULT   = 11.145
+BATT_AMP_PERVLT  = 17
+BATT_ARM_VOLT    = 22.2
+BATT_LOW_VOLT    = 21.0
+BATT_CRT_VOLT    = 19.8
+BATT_LOW_TIMER   = 10
+BATT_FS_LOW_ACT  = 1
+BATT_FS_CRT_ACT  = 1
+```
+
+These are my provisional settings for this particular 6S Li-ion pack. The low and critical actions are Land for now until i fly oudoor. 
+
+### 12.2 // Failsafes and flight modes
+
+In the Failsafes page I choose Land for the radio and dead-reckoning failsafes rather than an automatic return for my intended local tests. I retain the existing EKF checks.
+
+```ini
+FS_THR_ENABLE   = 3
+FS_DR_ENABLE    = 1
+FS_EKF_ACTION   = 1
+FS_EKF_THRESH   = 0.8
+ARMING_SKIPCHK  = 0
+```
+
+I also restore the modes that ArduDeck had changed. SB is CH6, and the three positions I observe in QGroundControl are slots 1, 4 and 6, corresponding to Stabilize, AltHold and Loiter. 
+
+I repeat the individual motor checks from section 09 without propellers again. The final physical order and direction match my earlier diagram, viewed from above. No more ESC remapping!
+
+References: [battery failsafe](https://ardupilot.org/copter/docs/failsafe-battery.html), [radio failsafe](https://ardupilot.org/copter/docs/radio-failsafe.html), [flight modes](https://ardupilot.org/copter/docs/flight-modes.html).
+
+### 12.3 // An actual arm/disarm switch on my Pocket
+
+I first verify that the FC can arm and disarm without the USB connection. I then use the top-left two-position control on my Pocket (SA / CH5). As I observed in section 07, ExpressLRS also reproduces this state on CH14 in my Wide configuration.
+
+In QGroundControl I select the `ArmDisarm (4.2 and later)` auxiliary option for CH14.
+
+I test this on the bench without propellers first. The arm/disarm control is particularly impressive as you feel the drone has power. 
+
+## 13 // I finally put the propellers on... OH MY GOD
+
+After all these hours spent looking at parameters, logs and tiny coloured bars, I finally get to hear the screams of my quad with its four 7-inch propellers mounted. I do a brief ground-level motor run and increase the throttle a little. I didn't wanted to take off but you can feel if it want to take off it will do (and it will do well).
+
+And wow. The amount of air this thing moves is absolutely ridiculous. I was literally trembling ! The sound of the propellers is terrifying and got an adrenalin shot. It suddenly feels very different from watching four tiny motor bells spin on my desk. It's a proper aircraft now.
+
+My rough propulsion estimate is around 6.5–8 kgf of combined maximum static thrust. That's an estimate, not something I've measured with a thrust stand, and the actual output will depend on the propellers, voltage and current limits of my battery. It's the potential thrust-to-weight ratio that makes this build so impressive to me. 
+
+And doing this indoors really puts the size and power of the thing into perspective. A 7-inch quad isn't a little toy. I stop the test without attempting a take-off. The actual first flight will be another milestone.
+
+
+## 14 // Where am I now ?
+
+After twenty iterations of parameter files, I'm quite happy to finally have something that feels ready for the first outdoor flight checks.
+
+- [x] FC, ESC and four individual motor outputs working.
+- [x] Physical motor mapping and directions checked.
+- [x] ExpressLRS binding, reconnection and loss/recovery detection checked.
+- [x] Analogue FPV image and custom OSD working again.
+- [x] Best compass calibration saved with the battery installed, with no recurring magnetic pre-arm error in the later logs.
+- [x] GNSS 3D fix obtained and EKF initialisation observed.
+- [x] Battery protection settings and flight modes configured.
+- [x] CH14 arming control configured; initial motor run with propellers completed without taking off.
+- [ ] Actual take-off mass, balance and independent current-sensor calibration recorded.
+- [ ] Compass behaviour under motor load and final outdoor navigation checks validated.
+- [ ] First flight and subsequent tuning.
+
+There's a difference between finishing the software configuration and proving that the aircraft flies properly. I'm at the former milestone of having the drone ready to fly. After today's compass adventures, that alone makes me VERY happy.
+
+In [part 07](../rfc-1149-duh-does-the-pigeon-get-an-upgrade-part-07/) I'll show how I receive and decode the aircraft's local telemetry from Linux. The goal is to get a real MAVLink heartbeat and read the data for warflying.
+
+## 15 // Flight safety, simulator and the last checks
+
+Well... Building a drone is one thing, knowing how to fly it is another story entirely ahah.
+
+I've spent hundreds of hours designing, assembling, soldering and configuring this thing, but only around five hours practising on WebFPV. And considering the power of this beast, I'm going to need a hell of a lot more practice!
+
+I'll need to spend quite a few hours flying, both in the simulator and outdoors, to get comfortable with the controls without loiter on stabilized mode, the different flight modes, hovering, orientation and smooth landings. I also need to get used to flying both line of sight and with my FPV goggles.
+
+I really don't want to destroy months of work within the first thirty seconds of flight...
+
+I guess it's time to learn how to be a pilot now. ;)
