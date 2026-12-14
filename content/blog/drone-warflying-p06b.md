@@ -23,8 +23,6 @@ How I check my solder joints with a very basic multimeter, charge a 6S Li-ion ba
 
 After so many revisions of my FreeCAD design, a ridiculous amount of time spent soldering and waiting for my orders, I finally have something that looks like a drone. But does it actually work? That's the whole point of this bonus part.
 
-I've already covered the [firmware installation](../rfc-1149-duh-does-the-pigeon-get-an-upgrade-part-03/), the [Orange Pi setup](../rfc-1149-duh-does-the-pigeon-get-an-upgrade-part-04/), the [wiring diagram](../rfc-1149-duh-does-the-pigeon-get-an-upgrade-part-05/) and the [assembly and soldering](../rfc-1149-duh-does-the-pigeon-get-an-upgrade-part-06/). I refer back to those articles because I don't want to explain everything twice.
-
 What I underestimate when planning this build is the amount of work between soldering the last wire and actually flying. Even when all the hardware is connected, each component has its own firmware, power requirements and way of communicating with the others. So I go through them one by one.
 
 A little reminder of my hardware:
@@ -989,7 +987,7 @@ After twenty iterations of parameter files, I'm quite happy to finally have some
 
 There's a difference between finishing the software configuration and proving that the aircraft flies properly. I'm at the former milestone of having the drone ready to fly. After today's compass adventures, that alone makes me VERY happy.
 
-In [part 07](../rfc-1149-duh-does-the-pigeon-get-an-upgrade-part-07/) I'll show how I receive and decode the aircraft's local telemetry from Linux. The goal is to get a real MAVLink heartbeat and read the data for warflying.
+In [part 07](https://flouksac.github.io/flouksac/blog/rfc-1149-duh-does-the-pigeon-get-an-upgrade-part-07/) I'll show how I receive and decode the aircraft's local telemetry from Linux. The goal is to get a real MAVLink heartbeat and read the data for warflying.
 
 ## 15 // Flight safety, simulator and the last checks
 
