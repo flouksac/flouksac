@@ -1,7 +1,7 @@
 ---
 title: "RFC 1149 : Duh, Does The Pigeon Get an Upgrade ?! - part 07"
 date: 2026-11-22
-draft: true
+draft: false
 deck: "Getting ArduPilot telemetry on my Orange Pi using MAVLink."
 image: "images/thumbs/pigeon-goes-brrr.png"
 tags: ["fpv", "warflying", "crafting", "wifi"]
